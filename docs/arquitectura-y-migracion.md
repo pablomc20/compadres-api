@@ -1,0 +1,40 @@
+# Documentación de Arquitectura y Migración — Compadres API
+
+## 1. Decisiones Arquitectónicas Clave
+
+### 1.1. De *Package-by-Layer* a *Package-by-Feature*
+En `gestor-api`, agregar una funcionalidad requería tocar hasta 8 paquetes distintos (`controller`, `business`, `service`, `repository`, `dto`, `dto/usecase`, `mapper`, `model/postgre`) y crear 4 clases casi idénticas (`*Record`, `*Result`, `*Rq`, `*Rs`).
+
+En **`compadres-api`**, cada dominio (`auth`, `catalog`, `projects`, `contracts`, `payments`, `users`, `media`, `locations`) es un **módulo de Spring Modulith** que agrupa su propio `controller`, `service`, `repository` y `dto`:
+* Si necesitas modificar cómo funciona `auth`, **todo está dentro de `com.compadres.auth`**.
+* **Fronteras verificadas con `Spring Modulith`**: Los subpaquetes internos (`repository`, `controller`, `service`, `dto`) son privados a cada módulo; `shared` está declarado como `@ApplicationModule(type = Type.OPEN)` y `./mvnw test -Dtest=ModularityTests` verifica que no existan ciclos ni accesos ilegales entre módulos y genera los diagramas C4/PlantUML en `target/spring-modulith-docs`.
+* Se utilizan **Java Records** directamente desde el `Repository` (`JdbcClient`) hasta el `Service`/`Controller` cuando los datos son una proyección de lectura, eliminando mapeos redundantes.
+
+### 1.2. De Stored Procedures (`fn_*`) a `JdbcClient` + `@Transactional`
+Las funciones PL/pgSQL anteriores atrapaban errores con `EXCEPTION WHEN OTHERS` y retornaban objetos JSON (`{"status": "error"}`), lo que impedía que Spring manejara el rollback automático de las transacciones y obligaba a serializar/deserializar JSON en cada consulta.
+Ahora:
+* **`JdbcClient`** ejecuta SQL limpio con parámetros nombrados (`:email`, `:userId`) y mapea directo a `record`s de Java.
+* **`@Transactional`** en los servicios garantiza atomicidad real en operaciones compuestas (por ejemplo, insertar en `users` + `user_details`, o crear un proyecto junto con sus materiales, colores, chapes, contrato y pagos).
+
+### 1.3. Corrección de Autenticación por Email y Teléfono (`UserPrincipal` + `JwtService`)
+En `auth-api` existía una discrepancia:
+* `JwtUtil.generateToken()` usaba el **teléfono** como `subject` si estaba presente (`phone != null ? phone : email`).
+* `User.getUsername()` devolvía el **email** si estaba presente (`email != null ? email : phone`).
+* Cuando un usuario tenía **ambos** datos (email y teléfono), `validateToken()` comparaba el `subject` del token (teléfono) contra `userDetails.getUsername()` (email), fallando la validación en peticiones subsecuentes.
+
+En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/security/UserPrincipal.java) y [`JwtService`](../src/main/java/com/compadres/shared/security/JwtService.java) están sincronizados y validan tanto por identificador principal como por `email`, `phone` o `userId`.
+
+---
+
+## 2. Estado de Módulos Migrados
+
+| Módulo | Origen | Estado | Descripción |
+| :--- | :--- | :--- | :--- |
+| **Base de Datos (`Flyway`)** | `gestor-bd/schema.sql` y `data.sql` | ✅ Completado | `V1__init_schema.sql` y `V2__seed_catalogs.sql` listos y corregidos. |
+| **Infraestructura (`shared`)** | `auth-api` / `gestor-api` | ✅ Completado | `SecurityConfig` (Security 7), `JwtService` (JJWT 0.12.6), `GlobalExceptionHandler` (`ProblemDetail`). |
+| **Autenticación (`auth`)** | `auth-api` | ✅ Completado | `POST /auth/login` y `POST /auth/register` (incluyendo activación de cuentas pre-registradas por teléfono/correo). |
+| **Catálogos (`catalog`)** | `gestor-api` | ⏳ Pendiente | Categorías, materiales, herrajes (`chapes`), colores y tags. |
+| **Usuarios y Clientes (`users`)** | `gestor-api` | ⏳ Pendiente | Alta/edición de clientes, empleados y direcciones (`fn_get_address` en SQL). |
+| **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ⏳ Pendiente | Creación, listado público/privado, cambio de estatus e historial. |
+| **Contratos y Pagos (`contracts`, `payments`)** | `gestor-api` | ⏳ Pendiente | Registro y consulta de contratos y pagos. |
+| **Imágenes (`media`) y Dipomex (`locations`)** | `gestor-api` | ⏳ Pendiente | Subida/optimización a MinIO y cliente declarativo `@HttpExchange` para Dipomex. |
