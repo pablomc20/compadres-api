@@ -37,5 +37,6 @@ En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/
 | **Usuarios y Direcciones (`users`)** | `gestor-api` + `fn_get_address` | ✅ Completado | Alta/edición/baja de clientes (`/users`) y CRUD de direcciones (`/users/{id}/addresses`) con dirección formateada. |
 | **Imágenes (`media`)** | `gestor-api` | ✅ Completado | Subida multipart, optimización de variantes (mediana y miniatura) con Thumbnailator, persistencia en MinIO y metadatos con `JdbcClient`. |
 | **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ✅ Completado | Creación con materiales, colores, chapes, imágenes, contratos y pagos; máquina de estados, historial, reemplazo de `fn_read_client_projects` y catálogo público. |
-| **Contratos y Pagos (`contracts`, `payments`)** | `gestor-api` | ⏳ Pendiente | Registro y consulta independiente de contratos y pagos fuera del flujo de creación de proyectos. |
+| **Contratos (`contracts`)** | `gestor-api` | ✅ Completado | CRUD de contratos vinculados a proyectos, cálculo de pagos completados y firmado electrónico con `JdbcClient`. |
+| **Pagos (`payments`)** | `gestor-api` | ✅ Completado | Registro de pagos por proyecto o contrato (`FIRST`, `SECOND`, `FINAL`), consulta y actualización a pagado (`/pay`). |
 | **Ubicaciones Dipomex (`locations`)** | `gestor-api` | ⏳ Pendiente | Consulta de códigos postales con cliente declarativo `@HttpExchange`. |
