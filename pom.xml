@@ -25,6 +25,9 @@
 		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 		<jjwt.version>0.12.6</jjwt.version>
 		<spring-modulith.version>2.1.1</spring-modulith.version>
+		<minio.version>8.6.0</minio.version>
+		<thumbnailator.version>0.4.20</thumbnailator.version>
+		<okhttp.version>4.12.0</okhttp.version>
 	</properties>
 
 	<dependencyManagement>
@@ -112,6 +115,23 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<!-- Almacenamiento MinIO y Optimización de Imágenes -->
+		<dependency>
+			<groupId>io.minio</groupId>
+			<artifactId>minio</artifactId>
+			<version>${minio.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp</artifactId>
+			<version>${okhttp.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>net.coobird</groupId>
+			<artifactId>thumbnailator</artifactId>
+			<version>${thumbnailator.version}</version>
 		</dependency>
 
 		<!-- Productividad: Lombok y MapStruct -->
