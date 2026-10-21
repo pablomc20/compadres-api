@@ -30,11 +30,11 @@ En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/
 
 | Módulo | Origen | Estado | Descripción |
 | :--- | :--- | :--- | :--- |
-| **Base de Datos (`Flyway`)** | `gestor-bd/schema.sql` y `data.sql` | ✅ Completado | `V1__init_schema.sql` y `V2__seed_catalogs.sql` listos y corregidos. |
+| **Base de Datos (`Flyway`)** | `gestor-bd/schema.sql` y `data.sql` | ✅ Completado | `V1__init_schema.sql`, `V2__seed_catalogs.sql` y `V3__seed_colors.sql` listos. |
 | **Infraestructura (`shared`)** | `auth-api` / `gestor-api` | ✅ Completado | `SecurityConfig` (Security 7), `JwtService` (JJWT 0.12.6), `GlobalExceptionHandler` (`ProblemDetail`). |
 | **Autenticación (`auth`)** | `auth-api` | ✅ Completado | `POST /auth/login` y `POST /auth/register` (incluyendo activación de cuentas pre-registradas por teléfono/correo). |
-| **Catálogos (`catalog`)** | `gestor-api` | ⏳ Pendiente | Categorías, materiales, herrajes (`chapes`), colores y tags. |
-| **Usuarios y Clientes (`users`)** | `gestor-api` | ⏳ Pendiente | Alta/edición de clientes, empleados y direcciones (`fn_get_address` en SQL). |
+| **Catálogos (`catalog`)** | `gestor-api` | ✅ Completado | CRUD + Caché de Categorías (`/categories`), Materiales (`/materials`), Herrajes (`/chapes`), Colores (`/colors`) y Tags (`/tags`). |
+| **Usuarios y Direcciones (`users`)** | `gestor-api` + `fn_get_address` | ✅ Completado | Alta/edición/baja de clientes (`/users`) y CRUD de direcciones (`/users/{id}/addresses`) con dirección formateada. |
 | **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ⏳ Pendiente | Creación, listado público/privado, cambio de estatus e historial. |
 | **Contratos y Pagos (`contracts`, `payments`)** | `gestor-api` | ⏳ Pendiente | Registro y consulta de contratos y pagos. |
 | **Imágenes (`media`) y Dipomex (`locations`)** | `gestor-api` | ⏳ Pendiente | Subida/optimización a MinIO y cliente declarativo `@HttpExchange` para Dipomex. |

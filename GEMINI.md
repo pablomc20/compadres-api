@@ -27,8 +27,16 @@ com.compadres
 │   ├── service/                 # AuthService (login + registro + activación de pre-registrados)
 │   ├── repository/              # AuthUserRepository (JdbcClient)
 │   └── dto/                     # LoginRequest, RegisterRequest, AuthResponse (Java Records)
-├── catalog/                     # (Próximo) Categorías, materiales, chapes, colores y tags
-├── users/                       # (Próximo) Gestión de clientes, empleados y direcciones
+├── catalog/                     # Módulo de Catálogos (categorías, materiales, chapes, colores y tags)
+│   ├── controller/              # CategoryController, MaterialController, ChapeController, ColorController, TagController
+│   ├── service/                 # CatalogService (@Cacheable/@CacheEvict + generación de slugs)
+│   ├── repository/              # CatalogRepository (JdbcClient)
+│   └── dto/                     # CatalogItemRequest, CategoryResponse, MaterialResponse, ChapeResponse, ColorResponse, TagResponse
+├── users/                       # Módulo de Usuarios, Clientes y Direcciones (reemplazo de fn_get_address)
+│   ├── controller/              # UserController (/users y /users/{id}/addresses)
+│   ├── service/                 # UserService (alta pre-registrada, patch, baja lógica y direcciones)
+│   ├── repository/              # UserRepository (JdbcClient)
+│   └── dto/                     # CreateUserRequest, PatchUserRequest, UserDetailsResponse, AddressRequest, AddressResponse
 ├── projects/                    # (Próximo) Proyectos, estados e historial
 ├── contracts/                   # (Próximo) Contratos de proyectos
 ├── payments/                    # (Próximo) Pagos
