@@ -36,6 +36,6 @@ En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/
 | **Catálogos (`catalog`)** | `gestor-api` | ✅ Completado | CRUD + Caché de Categorías (`/categories`), Materiales (`/materials`), Herrajes (`/chapes`), Colores (`/colors`) y Tags (`/tags`). |
 | **Usuarios y Direcciones (`users`)** | `gestor-api` + `fn_get_address` | ✅ Completado | Alta/edición/baja de clientes (`/users`) y CRUD de direcciones (`/users/{id}/addresses`) con dirección formateada. |
 | **Imágenes (`media`)** | `gestor-api` | ✅ Completado | Subida multipart, optimización de variantes (mediana y miniatura) con Thumbnailator, persistencia en MinIO y metadatos con `JdbcClient`. |
-| **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ⏳ Pendiente | Creación, listado público/privado, cambio de estatus e historial. |
-| **Contratos y Pagos (`contracts`, `payments`)** | `gestor-api` | ⏳ Pendiente | Registro y consulta de contratos y pagos. |
+| **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ✅ Completado | Creación con materiales, colores, chapes, imágenes, contratos y pagos; máquina de estados, historial, reemplazo de `fn_read_client_projects` y catálogo público. |
+| **Contratos y Pagos (`contracts`, `payments`)** | `gestor-api` | ⏳ Pendiente | Registro y consulta independiente de contratos y pagos fuera del flujo de creación de proyectos. |
 | **Ubicaciones Dipomex (`locations`)** | `gestor-api` | ⏳ Pendiente | Consulta de códigos postales con cliente declarativo `@HttpExchange`. |
