@@ -1,0 +1,36 @@
+# Git & Version Control
+.git
+.gitignore
+.gitattributes
+.github
+
+# IDEs & Editors
+.vscode
+.idea
+*.iml
+.opencode
+
+# Build output & Local dependencies
+target/
+build/
+*.jar
+*.war
+
+# Logs & Temporary files
+*.log
+logs/
+temp/
+tmp/
+scratch/
+.system_generated
+
+# Documentation & Agent graphs
+docs/
+*.md
+.agents
+graphify-out/
+
+# Environment files
+.env
+.env.*
+!.env.example

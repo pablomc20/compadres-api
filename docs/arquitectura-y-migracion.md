@@ -39,4 +39,15 @@ En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/
 | **Proyectos (`projects`)** | `gestor-api` + `gestor-bd/functions` | ✅ Completado | Creación con materiales, colores, chapes, imágenes, contratos y pagos; máquina de estados, historial, reemplazo de `fn_read_client_projects` y catálogo público. |
 | **Contratos (`contracts`)** | `gestor-api` | ✅ Completado | CRUD de contratos vinculados a proyectos, cálculo de pagos completados y firmado electrónico con `JdbcClient`. |
 | **Pagos (`payments`)** | `gestor-api` | ✅ Completado | Registro de pagos por proyecto o contrato (`FIRST`, `SECOND`, `FINAL`), consulta y actualización a pagado (`/pay`). |
-| **Ubicaciones Dipomex (`locations`)** | `gestor-api` | ⏳ Pendiente | Consulta de códigos postales con cliente declarativo `@HttpExchange`. |
+| **Ubicaciones Dipomex (`locations`)** | `gestor-api` | ⏹ Descartado | Descartado por requerimiento (no requerido en el alcance del proyecto). |
+
+---
+
+## 3. Estado Final de la Migración
+La migración de `gestor-api`, `auth-api` y `gestor-bd` hacia **`compadres-api`** ha finalizado exitosamente con:
+* **Java 25 LTS** con Virtual Threads habilitados (`spring.threads.virtual.enabled=true`).
+* **Spring Boot 4.1.1** y arquitectura modular verificada con **Spring Modulith 2.1**.
+* **Zero Stored Procedures**: Toda la lógica de negocio migrada a consultas fluidas y directas con **`JdbcClient`** y transacciones cortas (`@Transactional`).
+* **Despliegue y Secretos**: Containerización multi-etapa en capa con `Dockerfile`, orquestación con `compose.yaml` y gestión de configuración sin archivos `.env` mediante **Doppler**.
+* **Pruebas y Documentación de APIs**: Colecciones completas de peticiones HTTP en **Bruno** organizadas en `C:\Users\tazaz\Documents\APIS_TEST\compadres-api\`.
+
