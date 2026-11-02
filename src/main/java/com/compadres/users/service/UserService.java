@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.security.UserAccessGuard;
 import com.compadres.users.dto.AddressRequest;
 import com.compadres.users.dto.AddressResponse;
 import com.compadres.users.dto.CreateUserRequest;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,20 +31,24 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserAccessGuard userAccessGuard;
 
     @Transactional(readOnly = true)
     public UserDetailsResponse getUserDetailsById(String rawId) {
         UUID userId = parseUuid(rawId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         return userRepository.findUserDetailsById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawId));
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public List<UserClientResponse> getAllClients() {
         return userRepository.findAllClients();
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public UserIdResponse createUser(CreateUserRequest request) {
         String email = normalizeNullable(request.email());
         String phone = normalizeNullable(request.phone());
@@ -70,6 +76,7 @@ public class UserService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public UserIdResponse patchUser(String rawId, PatchUserRequest request) {
         UUID userId = parseUuid(rawId, "ID de usuario inválido");
         Boolean isEnabled = userRepository.findIsEnabled(userId)
@@ -105,6 +112,7 @@ public class UserService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteUser(String rawId) {
         UUID userId = parseUuid(rawId, "ID de usuario inválido");
         int updated = userRepository.softDeleteUser(userId);
@@ -119,6 +127,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<AddressResponse> getUserAddresses(String rawUserId) {
         UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         ensureUserExists(userId, rawUserId);
         return userRepository.findAddressesByUserId(userId);
     }
@@ -126,6 +135,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public AddressResponse getUserAddressById(String rawUserId, String rawAddressId) {
         UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         UUID addressId = parseUuid(rawAddressId, "ID de dirección inválido");
         return userRepository.findAddressByIdAndUserId(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dirección no encontrada para el usuario especificado."));
@@ -134,6 +144,7 @@ public class UserService {
     @Transactional
     public AddressResponse createUserAddress(String rawUserId, AddressRequest request) {
         UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         UUID userDetailId = userRepository.findUserDetailIdByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawUserId));
         String country = (request.country() != null && !request.country().isBlank())
@@ -145,6 +156,7 @@ public class UserService {
     @Transactional
     public AddressResponse updateUserAddress(String rawUserId, String rawAddressId, AddressRequest request) {
         UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         UUID addressId = parseUuid(rawAddressId, "ID de dirección inválido");
         UUID userDetailId = userRepository.findUserDetailIdByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawUserId));
@@ -158,6 +170,7 @@ public class UserService {
     @Transactional
     public void deleteUserAddress(String rawUserId, String rawAddressId) {
         UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(userId);
         UUID addressId = parseUuid(rawAddressId, "ID de dirección inválido");
         UUID userDetailId = userRepository.findUserDetailIdByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawUserId));

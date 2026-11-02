@@ -8,6 +8,17 @@ public class AuthenticationException extends BaseCustomException {
         super(error, description, status);
     }
 
+    /**
+     * Se usa como punto de entrada de Spring Security cuando la petición no trae
+     * un token JWT válido (o ninguno) para un recurso protegido.
+     */
+    public static AuthenticationException unauthorized() {
+        return new AuthenticationException(
+                "UNAUTHORIZED",
+                "Se requiere un token JWT válido para acceder a este recurso.",
+                HttpStatus.UNAUTHORIZED);
+    }
+
     public static AuthenticationException invalidToken() {
         return new AuthenticationException(
                 "INVALID_TOKEN",

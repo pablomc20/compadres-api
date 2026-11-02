@@ -41,6 +41,7 @@ build/
 application-local.properties
 application-local.yml
 application-local.yaml
+*.temp
 
 ### Logs y Dumps de JVM ###
 *.log

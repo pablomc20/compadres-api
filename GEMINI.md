@@ -21,12 +21,12 @@ com.compadres
 ├── CompadresApiApplication.java
 ├── shared/                      # Infraestructura transversal
 │   ├── exception/               # ProblemDetail GlobalExceptionHandler y excepciones base
-│   └── security/                # SecurityConfig, JwtService, JwtAuthenticationFilter, UserPrincipal
+│   └── security/                # SecurityConfig, JwtService, JwtAuthenticationFilter, UserPrincipal, UserAccessGuard
 ├── auth/                        # Módulo de Autenticación y Registro JWT
-│   ├── controller/              # AuthController (/auth/login, /auth/register)
-│   ├── service/                 # AuthService (login + registro + activación de pre-registrados)
+│   ├── controller/              # AuthController (/auth/login, /auth/signup, /auth/register)
+│   ├── service/                 # AuthService (login + registro + auto-registro + activación de pre-registrados)
 │   ├── repository/              # AuthUserRepository (JdbcClient)
-│   └── dto/                     # LoginRequest, RegisterRequest, AuthResponse (Java Records)
+│   └── dto/                     # LoginRequest, RegisterRequest, AuthResponse, SignupResponse (Java Records)
 ├── catalog/                     # Módulo de Catálogos (categorías, materiales, chapes, colores y tags)
 │   ├── controller/              # CategoryController, MaterialController, ChapeController, ColorController, TagController
 │   ├── service/                 # CatalogService (@Cacheable/@CacheEvict + generación de slugs)
@@ -37,7 +37,11 @@ com.compadres
 │   ├── service/                 # UserService (alta pre-registrada, patch, baja lógica y direcciones)
 │   ├── repository/              # UserRepository (JdbcClient)
 │   └── dto/                     # CreateUserRequest, PatchUserRequest, UserDetailsResponse, AddressRequest, AddressResponse
-├── projects/                    # (Próximo) Proyectos, estados e historial
+├── projects/                    # Módulo de Proyectos, estados, historial e imágenes del proyecto
+│   ├── controller/              # ProjectController, ProjectUserController, ProjectImageController, PublicProjectController
+│   ├── service/                 # ProjectService (alta, estados, detalle, imágenes y control de acceso por proyecto)
+│   ├── repository/              # ProjectRepository, ProjectStatusRepository, ProjectUserRepository (JdbcClient)
+│   └── dto/                     # CreateProjectRequest, ProjectDetailsResponse, PublicProjectResponse, ProjectUserResponse
 ├── contracts/                   # (Próximo) Contratos de proyectos
 ├── payments/                    # (Próximo) Pagos
 ├── media/                       # (Próximo) Imágenes con MinIO y Thumbnailator
@@ -49,3 +53,7 @@ com.compadres
 2. **Cero lógica de negocio en Stored Procedures (`fn_*`)**: Todas las consultas SQL viven en los repositorios de cada módulo usando `JdbcClient` y son respaldadas por `@Transactional` en la capa `service`.
 3. **Migraciones controladas por Flyway**: Cualquier cambio al esquema de PostgreSQL se agrega como una nueva versión (`V3__...sql`) en `src/main/resources/db/migration/`.
 4. **Transacciones cortas**: Nunca realizar llamadas a servicios externos (MinIO, Dipomex) dentro de un método anotado con `@Transactional`.
+5. **El registro de clientes exige token del personal**: `POST /auth/register` solo lo puede invocar un `EMPLOYEE` (regla por URL en `SecurityConfig` + `@PreAuthorize` en `AuthService`). El auto-registro público vive en `POST /auth/signup`, crea la cuenta **pendiente** (`users.enabled = false`) y **no devuelve token**: la activación la hace el personal o, en el futuro, la verificación por OTP (`users.email_verified`).
+6. **La gestión de clientes es del personal**: en `/users`, el listado, el alta, el parche y la baja exigen rol `EMPLOYEE` (regla por URL + `@PreAuthorize`); la ficha de un usuario y sus direcciones solo las ve el personal o el propio titular, según `UserAccessGuard`.
+7. **Los proyectos solo los gestiona el personal**: `POST /projects`, `POST /projects/status`, `POST /projects/images/create` y `GET /projects/{employeeId}/details-client` exigen rol `EMPLOYEE` (regla por URL + `@PreAuthorize`). El detalle, el estado y las imágenes de un proyecto (`GET /projects/{id}/details`, `GET /projects/status/{id}`, `GET /projects/images/{id}`, `GET /projectusers/**`) los ve el personal o quien participa en él (cliente o empleado asignado); la propiedad se valida en `ProjectService.requireProjectAccess`. Las imágenes `PRIVATE` son exclusivas del personal.
+8. **El catálogo público no expone datos sensibles**: `GET /public/project/{id}` devuelve solo `PublicProjectResponse` (datos de catálogo y galería pública), **sin contrato, pagos ni datos de los usuarios**; el detalle completo vive en el endpoint autenticado `GET /projects/{id}/details`.

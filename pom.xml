@@ -134,6 +134,14 @@
 			<version>${thumbnailator.version}</version>
 		</dependency>
 
+		<!-- Herramientas de Desarrollo (Hot Reload y reinicio automático al guardar/compilar) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+
 		<!-- Productividad: Lombok y MapStruct -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>

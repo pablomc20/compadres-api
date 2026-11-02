@@ -2,6 +2,7 @@ package com.compadres.shared.security;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.security.core.GrantedAuthority;
@@ -17,19 +18,29 @@ public record UserPrincipal(
         UUID userDetailId,
         String legalRepresentative,
         String phone,
-        String urlImage
+        String urlImage,
+        boolean emailVerified,
+        boolean phoneVerified
 ) implements UserDetails {
 
+    /**
+     * Autoridades derivadas del rol del usuario.
+     * <p>
+     * {@code ADMIN} posee tanto {@code ROLE_ADMIN} como {@code ROLE_EMPLOYEE} (permisos absolutos);
+     * el personal operativo ({@code EMPLOYEE}) posee {@code ROLE_EMPLOYEE}; y los clientes se quedan
+     * únicamente con {@code ROLE_CLIENT}.
+     */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        String normalizedRole = (role != null && !role.isBlank()) ? role.toUpperCase() : "PUBLIC";
-        // Se agrega tanto el rol específico (ROLE_EMPLOYEE / ROLE_CLIENT) como ROLE_ADMIN para retrocompatibilidad
-        if ("EMPLOYEE".equals(normalizedRole) || "CLIENT".equals(normalizedRole)) {
-            return List.of(
-                    new SimpleGrantedAuthority("ROLE_" + normalizedRole),
-                    new SimpleGrantedAuthority("ROLE_ADMIN"));
-        }
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        String normalizedRole = (role != null && !role.isBlank()) ? role.toUpperCase(Locale.ROOT) : "PUBLIC";
+        return switch (normalizedRole) {
+            case "ADMIN" -> List.of(
+                    new SimpleGrantedAuthority("ROLE_ADMIN"),
+                    new SimpleGrantedAuthority("ROLE_EMPLOYEE"));
+            case "EMPLOYEE" -> List.of(new SimpleGrantedAuthority("ROLE_EMPLOYEE"));
+            case "CLIENT" -> List.of(new SimpleGrantedAuthority("ROLE_CLIENT"));
+            default -> List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        };
     }
 
     @Override
@@ -63,5 +74,27 @@ public record UserPrincipal(
     @Override
     public boolean isEnabled() {
         return enabled;
+    }
+
+    /**
+     * La cuenta está activa cuando puede iniciar sesión (usuario habilitado).
+     */
+    public boolean isActive() {
+        return enabled;
+    }
+
+    /**
+     * Personal de la empresa ({@code EMPLOYEE} o {@code ADMIN}), con permisos operativos sobre
+     * clientes y proyectos.
+     */
+    public boolean isEmployee() {
+        return "EMPLOYEE".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role);
+    }
+
+    /**
+     * Administrador general del sistema con permisos absolutos (ej. gestión de catálogos).
+     */
+    public boolean isAdmin() {
+        return "ADMIN".equalsIgnoreCase(role);
     }
 }

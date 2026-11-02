@@ -2,6 +2,7 @@ package com.compadres.auth.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,6 +24,8 @@ public class AuthUserRepository {
                 u.password,
                 u.enabled,
                 u.role::text AS role,
+                u.email_verified,
+                u.phone_verified,
                 ud.user_detail_id,
                 ud.legal_representative,
                 ud.phone,
@@ -54,6 +57,24 @@ public class AuthUserRepository {
                 .param("phone", phone)
                 .query(this::mapUserPrincipal)
                 .optional();
+    }
+
+    /**
+     * Verifica que el proyecto exista y tenga asignado como cliente a {@code clientUserId}.
+     */
+    public boolean existsProjectForClient(UUID projectId, UUID clientUserId) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1 FROM projects
+                    WHERE project_id = :projectId
+                      AND user_client = :clientUserId
+                )
+                """;
+        return Boolean.TRUE.equals(jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .param("clientUserId", clientUserId)
+                .query(Boolean.class)
+                .single());
     }
 
     public UserPrincipal createUserWithDetails(
@@ -100,9 +121,17 @@ public class AuthUserRepository {
                 userDetailId,
                 legalRepresentative,
                 phone,
-                null);
+                null,
+                false,
+                false);
     }
 
+    /**
+     * Activa una cuenta existente (pre-registrada o pendiente de auto-registro).
+     * <p>
+     * Conserva la contraseña si el usuario ya la había establecido (por ejemplo, cuando el
+     * cliente se auto-registró por su cuenta) y solo la escribe si estaba vacía.
+     */
     public UserPrincipal activateExistingUser(
             UUID userId,
             String email,
@@ -113,7 +142,7 @@ public class AuthUserRepository {
         String updateUserSql = """
                 UPDATE users
                 SET email = COALESCE(:email, email),
-                    password = COALESCE(:password, password),
+                    password = COALESCE(password, :password),
                     enabled = TRUE,
                     updated_at = NOW()
                 WHERE user_id = :userId
@@ -145,6 +174,150 @@ public class AuthUserRepository {
                 .single();
     }
 
+    /**
+     * Completa el auto-registro de una cuenta pendiente: guarda la contraseña elegida por el
+     * usuario y sus datos, pero <strong>no habilita la cuenta</strong>. La activación la realiza
+     * el personal ({@code POST /auth/register}) o, en el futuro, la verificación por OTP.
+     */
+    public UserPrincipal completePendingRegistration(
+            UUID userId,
+            String email,
+            String encodedPassword,
+            String legalRepresentative,
+            String phone) {
+
+        String updateUserSql = """
+                UPDATE users
+                SET email = COALESCE(:email, email),
+                    password = :password,
+                    updated_at = NOW()
+                WHERE user_id = :userId
+                """;
+
+        jdbcClient.sql(updateUserSql)
+                .param("email", email)
+                .param("password", encodedPassword)
+                .param("userId", userId)
+                .update();
+
+        String updateDetailsSql = """
+                UPDATE user_details
+                SET phone = COALESCE(:phone, phone),
+                    legal_representative = COALESCE(:legalRepresentative, legal_representative)
+                WHERE user_id = :userId
+                """;
+
+        jdbcClient.sql(updateDetailsSql)
+                .param("phone", phone)
+                .param("legalRepresentative", legalRepresentative)
+                .param("userId", userId)
+                .update();
+
+        String selectByIdSql = BASE_SELECT_USER + " AND u.user_id = :userId";
+        return jdbcClient.sql(selectByIdSql)
+                .param("userId", userId)
+                .query(this::mapUserPrincipal)
+                .single();
+    }
+
+    // =========================================================================
+    // RECUPERACIÓN DE CONTRASEÑA (PASSWORD RESET TOKENS)
+    // =========================================================================
+    public record PasswordResetTokenRecord(
+            UUID tokenId,
+            UUID userId,
+            String codeHash,
+            OffsetDateTime expiresAt,
+            boolean used,
+            int attempts
+    ) {
+    }
+
+    public void invalidateActivePasswordResetTokens(UUID userId) {
+        String sql = """
+                UPDATE password_reset_tokens
+                SET used = TRUE
+                WHERE user_id = :userId
+                  AND used = FALSE
+                """;
+        jdbcClient.sql(sql)
+                .param("userId", userId)
+                .update();
+    }
+
+    public UUID createPasswordResetToken(UUID userId, String codeHash, OffsetDateTime expiresAt) {
+        String sql = """
+                INSERT INTO password_reset_tokens (user_id, code_hash, expires_at)
+                VALUES (:userId, :codeHash, :expiresAt)
+                RETURNING token_id
+                """;
+        return jdbcClient.sql(sql)
+                .param("userId", userId)
+                .param("codeHash", codeHash)
+                .param("expiresAt", expiresAt)
+                .query(UUID.class)
+                .single();
+    }
+
+    public Optional<PasswordResetTokenRecord> findActivePasswordResetToken(UUID userId) {
+        String sql = """
+                SELECT token_id, user_id, code_hash, expires_at, used, attempts
+                FROM password_reset_tokens
+                WHERE user_id = :userId
+                  AND used = FALSE
+                  AND expires_at > NOW()
+                ORDER BY created_at DESC
+                LIMIT 1
+                """;
+        return jdbcClient.sql(sql)
+                .param("userId", userId)
+                .query((rs, rowNum) -> new PasswordResetTokenRecord(
+                        rs.getObject("token_id", UUID.class),
+                        rs.getObject("user_id", UUID.class),
+                        rs.getString("code_hash"),
+                        rs.getObject("expires_at", OffsetDateTime.class),
+                        rs.getBoolean("used"),
+                        rs.getInt("attempts")))
+                .optional();
+    }
+
+    public void incrementResetTokenAttempts(UUID tokenId, boolean markUsed) {
+        String sql = """
+                UPDATE password_reset_tokens
+                SET attempts = attempts + 1,
+                    used = CASE WHEN :markUsed THEN TRUE ELSE used END
+                WHERE token_id = :tokenId
+                """;
+        jdbcClient.sql(sql)
+                .param("tokenId", tokenId)
+                .param("markUsed", markUsed)
+                .update();
+    }
+
+    public void markResetTokenAsUsed(UUID tokenId) {
+        String sql = """
+                UPDATE password_reset_tokens
+                SET used = TRUE
+                WHERE token_id = :tokenId
+                """;
+        jdbcClient.sql(sql)
+                .param("tokenId", tokenId)
+                .update();
+    }
+
+    public void updatePassword(UUID userId, String encodedPassword) {
+        String sql = """
+                UPDATE users
+                SET password = :password,
+                    updated_at = NOW()
+                WHERE user_id = :userId
+                """;
+        jdbcClient.sql(sql)
+                .param("password", encodedPassword)
+                .param("userId", userId)
+                .update();
+    }
+
     private UserPrincipal mapUserPrincipal(ResultSet rs, int rowNum) throws SQLException {
         return new UserPrincipal(
                 rs.getObject("user_id", UUID.class),
@@ -155,6 +328,8 @@ public class AuthUserRepository {
                 rs.getObject("user_detail_id", UUID.class),
                 rs.getString("legal_representative"),
                 rs.getString("phone"),
-                rs.getString("url_image"));
+                rs.getString("url_image"),
+                rs.getBoolean("email_verified"),
+                rs.getBoolean("phone_verified"));
     }
 }

@@ -17,6 +17,7 @@ import com.compadres.shared.exception.InternalServerException;
 import com.compadres.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,6 +31,7 @@ public class MediaService {
     private final MediaRepository mediaRepository;
     private final MediaStorageService mediaStorageService;
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ImageUploadResponse uploadImages(List<MultipartFile> files) {
         if (files == null || files.isEmpty()) {
             throw new DataValidationException("Debe proporcionar al menos un archivo para subir");
@@ -107,6 +109,7 @@ public class MediaService {
                 .toList();
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteImage(UUID id) {
         MediaRepository.ImageEntity entity = mediaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe la imagen con ID: " + id));

@@ -2,6 +2,8 @@ package com.compadres.projects.repository;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,6 +20,7 @@ import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectPayload;
 import com.compadres.projects.dto.PublicProjectResponse;
 import com.compadres.projects.dto.UserPayload;
+import com.compadres.projects.model.ProjectOwner;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +30,40 @@ import org.springframework.stereotype.Repository;
 @Slf4j
 @Repository
 public class ProjectRepository {
+
+    /**
+     * Datos públicos de un proyecto: sin contrato, sin pagos y sin datos de los usuarios.
+     */
+    private static final String PUBLIC_PROJECT_SELECT = """
+            SELECT p.project_id, p.title, p.style, p.size, ca.name as category, p.status,
+                (select STRING_AGG(name, ', ' ORDER BY name)
+                    from chapes c inner join project_chapes pc on pc.chape_id = c.chape_id
+                    where pc.project_id = p.project_id) as chapes,
+                (select STRING_AGG(name, ', ' ORDER BY name)
+                    from colors c inner join project_colors pc on pc.color_id = c.color_id
+                    where pc.project_id = p.project_id) as colors,
+                (select STRING_AGG(name, ', ' ORDER BY name)
+                    from materials m inner join project_materials pm on pm.material_id = m.material_id
+                    where pm.project_id = p.project_id) as materials,
+                p.additionals, p.start_date, p.estimated_completion_date as end_date, p.actual_completion_date as real_end_date,
+                COALESCE((
+                    SELECT JSON_AGG(
+                        JSON_BUILD_OBJECT(
+                            'id', i.image_id,
+                            'filename', i.filename,
+                            'size', i.size,
+                            'mimeType', i.mimetype,
+                            'ext', i.ext
+                        )
+                    )
+                    FROM project_images AS pi
+                    INNER JOIN images AS i ON i.image_id = pi.image_id
+                    WHERE pi.project_id = p.project_id
+                    AND pi.visibility = 'PUBLIC'
+                ), '[]'::json)::text AS gallery
+            FROM projects p
+            INNER JOIN categories ca ON ca.category_id = p.category_id
+            """;
 
     private final JdbcClient jdbcClient;
     private final ObjectMapper objectMapper;
@@ -299,65 +336,62 @@ public class ProjectRepository {
     }
 
     public List<PublicProjectResponse> getPublicProjects(int limit, long offset) {
-        String sql = """
-                SELECT p.project_id, p.title, p.style, p.size, ca.name as category, p.status,
-                    (select STRING_AGG(name, ', ' ORDER BY name)
-                        from chapes c inner join project_chapes pc on pc.chape_id = c.chape_id
-                        where pc.project_id = p.project_id) as chapes,
-                    (select STRING_AGG(name, ', ' ORDER BY name)
-                        from colors c inner join project_colors pc on pc.color_id = c.color_id
-                        where pc.project_id = p.project_id) as colors,
-                    (select STRING_AGG(name, ', ' ORDER BY name)
-                        from materials m inner join project_materials pm on pm.material_id = m.material_id
-                        where pm.project_id = p.project_id) as materials,
-                    p.additionals, p.start_date, p.estimated_completion_date as end_date, p.actual_completion_date as real_end_date,
-                    COALESCE((
-                        SELECT JSON_AGG(
-                            JSON_BUILD_OBJECT(
-                                'id', i.image_id,
-                                'filename', i.filename,
-                                'size', i.size,
-                                'mimeType', i.mimetype,
-                                'ext', i.ext
-                            )
-                        )
-                        FROM project_images AS pi
-                        INNER JOIN images AS i ON i.image_id = pi.image_id
-                        WHERE pi.project_id = p.project_id
-                        AND pi.visibility = 'PUBLIC'
-                    ), '[]'::json)::text AS gallery
-                FROM projects p
-                INNER JOIN categories ca ON ca.category_id = p.category_id
-                ORDER BY p.created_at DESC
-                LIMIT :limit OFFSET :offset
-                """;
+        String sql = PUBLIC_PROJECT_SELECT + " ORDER BY p.created_at DESC LIMIT :limit OFFSET :offset";
 
         return jdbcClient.sql(sql)
                 .param("limit", limit)
                 .param("offset", offset)
-                .query((rs, rowNum) -> {
-                    UUID id = rs.getObject("project_id", UUID.class);
-                    String galleryJson = rs.getString("gallery");
-                    List<GalleryImagePayload> gallery = parseGalleryJson(galleryJson);
-
-                    return new PublicProjectResponse(
-                            id,
-                            rs.getString("title"),
-                            rs.getString("style"),
-                            rs.getString("size"),
-                            rs.getString("category"),
-                            rs.getString("status"),
-                            rs.getString("chapes"),
-                            rs.getString("colors"),
-                            rs.getString("materials"),
-                            rs.getString("additionals"),
-                            rs.getDate("start_date") != null ? rs.getDate("start_date").toLocalDate() : null,
-                            rs.getDate("end_date") != null ? rs.getDate("end_date").toLocalDate() : null,
-                            rs.getDate("real_end_date") != null ? rs.getDate("real_end_date").toLocalDate() : null,
-                            gallery
-                    );
-                })
+                .query((rs, rowNum) -> mapPublicProject(rs))
                 .list();
+    }
+
+    /**
+     * Detalle público de un proyecto: sin contrato, sin pagos y sin datos de los usuarios.
+     */
+    public Optional<PublicProjectResponse> findPublicProject(UUID projectId) {
+        String sql = PUBLIC_PROJECT_SELECT + " WHERE p.project_id = :projectId";
+
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> mapPublicProject(rs))
+                .optional();
+    }
+
+    /**
+     * Titulares del proyecto (cliente y empleado asignado), para verificar el acceso del solicitante.
+     */
+    public Optional<ProjectOwner> findProjectOwner(UUID projectId) {
+        String sql = "SELECT user_client, user_employee FROM projects WHERE project_id = :projectId";
+
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> new ProjectOwner(
+                        rs.getObject("user_client", UUID.class),
+                        rs.getObject("user_employee", UUID.class)))
+                .optional();
+    }
+
+    private PublicProjectResponse mapPublicProject(ResultSet rs) throws SQLException {
+        UUID id = rs.getObject("project_id", UUID.class);
+        String galleryJson = rs.getString("gallery");
+        List<GalleryImagePayload> gallery = parseGalleryJson(galleryJson);
+
+        return new PublicProjectResponse(
+                id,
+                rs.getString("title"),
+                rs.getString("style"),
+                rs.getString("size"),
+                rs.getString("category"),
+                rs.getString("status"),
+                rs.getString("chapes"),
+                rs.getString("colors"),
+                rs.getString("materials"),
+                rs.getString("additionals"),
+                rs.getDate("start_date") != null ? rs.getDate("start_date").toLocalDate() : null,
+                rs.getDate("end_date") != null ? rs.getDate("end_date").toLocalDate() : null,
+                rs.getDate("real_end_date") != null ? rs.getDate("real_end_date").toLocalDate() : null,
+                gallery
+        );
     }
 
     public long countPublicProjects() {
@@ -382,13 +416,20 @@ public class ProjectRepository {
                 .single();
     }
 
-    public List<ProjectImageResponse> getProjectImages(UUID projectId, String type) {
+    /**
+     * Imágenes de un proyecto.
+     *
+     * @param includePrivate cuando es {@code false} se excluyen las imágenes {@code PRIVATE},
+     *                        que son exclusivas del personal (el cliente solo ve {@code CLIENT} y {@code PUBLIC}).
+     */
+    public List<ProjectImageResponse> getProjectImages(UUID projectId, String type, boolean includePrivate) {
         String sql = """
                 SELECT i.image_id, i.filename, i.ext, i.mimetype, pi.visibility
                 FROM images i
                 INNER JOIN project_images pi ON pi.image_id = i.image_id
                 WHERE pi.project_id = :projectId
-                """ + (type != null ? " AND pi.type = :type::image_type" : "");
+                """ + (type != null ? " AND pi.type = :type::image_type" : "")
+                + (includePrivate ? "" : " AND pi.visibility <> 'PRIVATE'");
 
         var query = jdbcClient.sql(sql).param("projectId", projectId);
         if (type != null) {

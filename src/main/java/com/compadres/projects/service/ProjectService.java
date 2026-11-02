@@ -21,16 +21,22 @@ import com.compadres.projects.dto.PublicProjectPageResponse;
 import com.compadres.projects.dto.PublicProjectResponse;
 import com.compadres.projects.dto.StatusPayload;
 import com.compadres.projects.dto.UserPayload;
+import com.compadres.projects.model.ImageType;
+import com.compadres.projects.model.ImageVisibility;
 import com.compadres.projects.model.PaymentType;
+import com.compadres.projects.model.ProjectOwner;
 import com.compadres.projects.model.ProjectStatus;
 import com.compadres.projects.model.ProjectUserFilterType;
 import com.compadres.projects.repository.ProjectRepository;
 import com.compadres.projects.repository.ProjectStatusRepository;
 import com.compadres.projects.repository.ProjectUserRepository;
 import com.compadres.shared.exception.DataValidationException;
+import com.compadres.shared.exception.ForbiddenException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.security.UserAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,8 +48,13 @@ public class ProjectService {
     private final ProjectRepository projectRepository;
     private final ProjectStatusRepository projectStatusRepository;
     private final ProjectUserRepository projectUserRepository;
+    private final UserAccessGuard userAccessGuard;
 
+    /**
+     * Alta de proyectos: exclusiva del personal, que es quien asigna cliente y empleado.
+     */
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public CreateProjectResponse createProject(CreateProjectRequest request) {
         boolean hasContract = request.contract() != null;
         String status = "NOT_APPLIED";
@@ -87,7 +98,13 @@ public class ProjectService {
         return new CreateProjectResponse(projectId.toString());
     }
 
+    /**
+     * Detalle completo del proyecto (incluye contrato, pagos e historial): solo el personal
+     * y los participantes del proyecto.
+     */
     public ProjectDetailsResponse getProjectDetails(UUID projectId) {
+        requireProjectAccess(projectId);
+
         ProjectPayload project = projectRepository.getProjectDetails(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
 
@@ -103,13 +120,27 @@ public class ProjectService {
         return new ProjectDetailsResponse(project, contract, payments, statusHistory, users);
     }
 
+    /**
+     * Detalle público del proyecto: sin contrato, sin pagos y sin datos de los usuarios.
+     * Es lo único que puede consultarse sin token.
+     */
+    public PublicProjectResponse getPublicProjectDetails(UUID projectId) {
+        return projectRepository.findPublicProject(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
+    }
+
     public ProjectStatusResponse getStatus(UUID projectId) {
+        requireProjectAccess(projectId);
         String status = projectStatusRepository.getStatusById(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
         return new ProjectStatusResponse(status);
     }
 
+    /**
+     * Avance de la máquina de estados: exclusiva del personal.
+     */
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void changeStatus(ChangeStatusProjectRequest request) {
         String currentStatusStr = projectStatusRepository.getStatusById(request.projectId())
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + request.projectId()));
@@ -148,16 +179,32 @@ public class ProjectService {
         log.info("Estatus de proyecto {} actualizado de {} a {}", request.projectId(), currentStatus.getValue(), nextStatus);
     }
 
+    /**
+     * Proyectos a cargo de un empleado con su cliente: exclusivo del personal.
+     */
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public List<DetailsClientResponse> getDetailsClient(UUID employeeId) {
         return projectRepository.getDetailsClient(employeeId);
     }
 
+    /**
+     * Proyectos de un empleado: el propio empleado o cualquier miembro del personal.
+     */
     public List<ProjectUserResponse> getProjectsForEmployee(UUID employeeId, String typeStr) {
+        userAccessGuard.requireEmployeeOrOwner(
+                employeeId,
+                "No cuenta con los permisos necesarios para consultar los proyectos de otro empleado.");
         ProjectUserFilterType filterType = ProjectUserFilterType.fromValue(typeStr);
         return projectUserRepository.findProjectsByEmployee(employeeId, filterType);
     }
 
+    /**
+     * Proyectos de un cliente: el propio cliente o cualquier miembro del personal.
+     */
     public List<ProjectUserResponse> getProjectsForClient(UUID clientId, String typeStr) {
+        userAccessGuard.requireEmployeeOrOwner(
+                clientId,
+                "No cuenta con los permisos necesarios para consultar los proyectos de otro cliente.");
         ProjectUserFilterType filterType = ProjectUserFilterType.fromValue(typeStr);
         return projectUserRepository.findProjectsByClient(clientId, filterType);
     }
@@ -170,13 +217,45 @@ public class ProjectService {
         return new PublicProjectPageResponse(content, page, size, total, totalPages);
     }
 
+    /**
+     * Adjuntar una imagen al proyecto: exclusivo del personal.
+     * <p>
+     * Sin visibilidad explícita la imagen queda {@code PRIVATE} (solo el personal la ve);
+     * el catálogo público solo muestra las marcadas como {@code PUBLIC}.
+     */
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void attachProjectImage(ProjectImageRequest request) {
-        String type = request.type() != null ? request.type() : "INITIAL";
-        String visibility = request.visibility() != null ? request.visibility() : "PUBLIC";
+        String type = ImageType.fromValue(request.type()).name();
+        String visibility = ImageVisibility.fromValue(request.visibility()).name();
         projectRepository.attachProjectImage(request.projectId(), request.imageId(), type, visibility);
     }
 
+    /**
+     * Imágenes del proyecto: el personal ve todas; el cliente ve las de visibilidad
+     * {@code CLIENT} y {@code PUBLIC}, nunca las {@code PRIVATE}.
+     */
     public List<ProjectImageResponse> getProjectImages(UUID projectId, String type) {
-        return projectRepository.getProjectImages(projectId, type);
+        requireProjectAccess(projectId);
+        return projectRepository.getProjectImages(projectId, type, userAccessGuard.isEmployee());
+    }
+
+    /**
+     * El personal puede ver cualquier proyecto; el resto solo si participa en él
+     * (como cliente o como empleado asignado).
+     */
+    private void requireProjectAccess(UUID projectId) {
+        if (userAccessGuard.isEmployee()) {
+            return;
+        }
+
+        ProjectOwner owner = projectRepository.findProjectOwner(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
+
+        if (userAccessGuard.isOwner(owner.clientId()) || userAccessGuard.isOwner(owner.employeeId())) {
+            return;
+        }
+
+        throw new ForbiddenException(
+                "No cuenta con los permisos necesarios para consultar este proyecto.");
     }
 }

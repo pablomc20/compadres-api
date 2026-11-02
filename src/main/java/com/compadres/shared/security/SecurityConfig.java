@@ -3,9 +3,11 @@ package com.compadres.shared.security;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -20,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @Configuration
 @EnableWebSecurity
@@ -33,17 +36,82 @@ public class SecurityConfig {
     private List<String> allowedOrigins;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public RestAuthenticationEntryPoint restAuthenticationEntryPoint(
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) {
+        return new RestAuthenticationEntryPoint(exceptionResolver);
+    }
+
+    @Bean
+    public RestAccessDeniedHandler restAccessDeniedHandler(
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) {
+        return new RestAccessDeniedHandler(exceptionResolver);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            RestAuthenticationEntryPoint authenticationEntryPoint,
+            RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         return http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/auth/**").permitAll()
+                        // Inicio de sesión: público (el token se emite solo si la cuenta está activa).
+                        .requestMatchers("/auth/login").permitAll()
+                        // Auto-registro público de clientes: la cuenta queda pendiente y NO se emite token.
+                        .requestMatchers("/auth/signup").permitAll()
+                        // Recuperación de contraseña mediante código OTP temporal: público.
+                        .requestMatchers("/auth/forgot-password", "/auth/reset-password").permitAll()
+                        // Alta de clientes: exclusiva del personal (empleados de la empresa).
+                        .requestMatchers("/auth/register").hasRole("EMPLOYEE")
+                        // Gestión de clientes: listado, alta, edición y baja son del personal.
+                        // (Las direcciones y la consulta de un usuario permiten también al titular.)
+                        .requestMatchers(HttpMethod.GET, "/users/clients").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/users").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/users/*").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/users/*").hasRole("EMPLOYEE")
+                        // Gestión de proyectos: el personal es quien da de alta proyectos,
+                        // avanza la máquina de estados y adjunta imágenes.
+                        .requestMatchers(HttpMethod.POST, "/projects").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/projects/status").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/projects/images/create").hasRole("EMPLOYEE")
+                        // Listado de los clientes a cargo de un empleado: exclusivo del personal.
+                        .requestMatchers(HttpMethod.GET, "/projects/*/details-client").hasRole("EMPLOYEE")
+                        // Catálogos: consulta pública para el portafolio; mutaciones exclusivas de ADMIN.
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/categories/all",
+                                "/materials/all",
+                                "/chapes/all",
+                                "/colors/all",
+                                "/tags/all").permitAll()
+                        .requestMatchers(
+                                "/categories/**",
+                                "/materials/**",
+                                "/chapes/**",
+                                "/colors/**",
+                                "/tags/**").hasRole("ADMIN")
+                        // Contratos: alta, edición/firma y baja son del personal (EMPLOYEE / ADMIN).
+                        .requestMatchers(HttpMethod.POST, "/contracts").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/contracts/*").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/contracts/*").hasRole("EMPLOYEE")
+                        // Pagos: registro, liquidación y baja son del personal (EMPLOYEE / ADMIN).
+                        .requestMatchers(HttpMethod.POST, "/payments", "/payment").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/payments/*/pay").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/payments/*").hasRole("EMPLOYEE")
+                        // Imágenes: subida y eliminación son del personal; el renderizado (/images/file/**) es público.
+                        .requestMatchers(HttpMethod.POST, "/images").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/images/*").hasRole("EMPLOYEE")
+                        // El resto de /projects y /projectusers exige token; la propiedad del
+                        // recurso se valida en ProjectService (participantes del proyecto).
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers("/images/file/**", "/file/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)

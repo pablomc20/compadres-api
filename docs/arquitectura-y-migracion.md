@@ -24,6 +24,106 @@ En `auth-api` existía una discrepancia:
 
 En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/security/UserPrincipal.java) y [`JwtService`](../src/main/java/com/compadres/shared/security/JwtService.java) están sincronizados y validan tanto por identificador principal como por `email`, `phone` o `userId`.
 
+### 1.4. Registro de clientes: qué puede hacer cada quien
+
+`POST /auth/register` era público y además devolvía un token JWT, por lo que cualquiera podía
+crear cuentas ajenas (incluso con el correo de otra persona) y autenticarse con ellas.
+El modelo actual separa las tres operaciones:
+
+| Endpoint | Acceso | Efecto |
+| :--- | :--- | :--- |
+| `POST /auth/login` | Público | Devuelve token **solo si la cuenta está activa** (`users.enabled = true`). |
+| `POST /auth/signup` | Público | Auto-registro de clientes. La cuenta queda **pendiente** (`enabled = false`) y **no se devuelve token**. Si el correo/teléfono ya estaba pre-registrado, se reutiliza ese mismo `user_id` para no perder la asociación con los proyectos. |
+| `POST /auth/register` | **Rol `EMPLOYEE`** | Alta o activación de un cliente. La cuenta queda **activa** y se devuelve su token. Si el cliente estaba pre-registrado, se reactiva conservando su `user_id` (y por lo tanto sus proyectos) y **sin pisarle la contraseña** que ya se haya establecido. |
+
+La defensa es doble: regla por URL en `SecurityConfig` (`hasRole("EMPLOYEE")`) y
+`@PreAuthorize("hasRole('EMPLOYEE')")` en `AuthService.register`. Los 401/403 se responden en
+formato **ProblemDetail (RFC 9457)** mediante `RestAuthenticationEntryPoint` y
+`RestAccessDeniedHandler`.
+
+Sobre las cuentas conviven dos banderas distintas en `users`:
+
+* `enabled`: la cuenta está **activa** y puede iniciar sesión.
+* `email_verified` / `phone_verified`: el canal fue **confirmado**. Es la base para el envío de
+  OTP y para decidir a quién se le notifica (hoy todavía en `false` en todos los casos).
+
+### 1.5. Gestión de clientes (`/users`): qué puede hacer cada quien
+
+El módulo `users` es la consola de gestión de clientes del personal. Antes de este cambio
+cualquier usuario autenticado (incluso un `CLIENT`) podía:
+
+* dar de alta clientes con el correo o teléfono de terceros (`POST /users`), lo que además de
+  generar basura permite **reservar** el correo de otra persona;
+* **cambiar la contraseña** de cualquier cuenta pendiente (`PATCH /users/{id}`), de modo que al
+  activarla la cuenta quedaba bajo control de quien hizo el parche;
+* dar de baja cuentas ajenas (`DELETE /users/{id}`) o listar todos los clientes.
+
+Ahora la regla es:
+
+| Operación | Acceso |
+| :--- | :--- |
+| `GET /users/clients` (listado de clientes) | Solo `EMPLOYEE` |
+| `POST /users` (alta pre-registrada) | Solo `EMPLOYEE` |
+| `PATCH /users/{id}` (edición, incluye contraseña) | Solo `EMPLOYEE` |
+| `DELETE /users/{id}` (baja lógica) | Solo `EMPLOYEE` |
+| `GET /users/{id}` (ficha del usuario) | `EMPLOYEE` o el propio titular |
+| `/users/{id}/addresses/**` (direcciones) | `EMPLOYEE` o el propio titular |
+
+La separación entre "personal" y "titular" la aplica `UserAccessGuard`, que compara el
+`user_id` del `UserPrincipal` con el recurso solicitado y lanza `ForbiddenException` (403) cuando
+no corresponde. Los 403 se responden en formato **ProblemDetail (RFC 9457)**.
+
+### 1.6. Proyectos (`/projects`): qué puede hacer cada quien
+
+El módulo `projects` es el corazón del negocio y antes de este cambio cualquiera con un token
+válido (incluso un `CLIENT`) podía:
+
+* **crear proyectos** (`POST /projects`) asignando el cliente y el empleado que quisiera;
+* **avanzar la máquina de estados** (`POST /projects/status`) y, de paso, adjuntar imágenes al
+  proyecto y generar notificaciones;
+* **leer el detalle de cualquier proyecto** (`GET /projects/{id}/details`), que incluye contrato
+  (con su archivo), **pagos**, historial de estados y **datos personales** del cliente y del
+  empleado (correo, teléfono y representante legal);
+* **listar los proyectos de otro cliente o de otro empleado** (`GET /projectusers/client`,
+  `GET /projectusers/employee`) y **la cartera de clientes de cualquier empleado**
+  (`GET /projects/{employeeId}/details-client`);
+* **ver las imágenes `PRIVATE`** de cualquier proyecto (`GET /projects/images/{id}`);
+* y lo más grave: **`GET /public/project/{id}`**, un endpoint **sin token**, devolvía el detalle
+  completo del proyecto (contrato, pagos y datos de los usuarios) a cualquiera en internet.
+
+Ahora la regla es:
+
+| Operación | Acceso |
+| :--- | :--- |
+| `POST /projects` (alta de proyecto) | Solo `EMPLOYEE` |
+| `POST /projects/status` (máquina de estados) | Solo `EMPLOYEE` |
+| `POST /projects/images/create` (adjuntar imagen) | Solo `EMPLOYEE` |
+| `GET /projects/{employeeId}/details-client` (cartera del empleado) | Solo `EMPLOYEE` |
+| `GET /projects/{projectId}/details` (detalle completo) | `EMPLOYEE` o participante del proyecto |
+| `GET /projects/status/{projectId}` | `EMPLOYEE` o participante del proyecto |
+| `GET /projects/images/{projectId}` y `POST /projects/images` | `EMPLOYEE` o participante del proyecto |
+| `GET /projectusers/client` / `GET /projectusers/employee` | `EMPLOYEE` o el propio titular |
+| `GET /public/projectlist` y `GET /public/project/{id}` | Público, **sin datos sensibles** |
+
+Dos detalles del modelo de datos:
+
+* La propiedad se valida en `ProjectService.requireProjectAccess`, que consulta
+  `projects.user_client` y `projects.user_employee` (`ProjectRepository.findProjectOwner`) y
+  acepta al personal o a cualquiera de los dos participantes del proyecto.
+* La visibilidad de las imágenes se respeta: `PRIVATE` es **exclusiva del personal**, el cliente
+  ve `CLIENT` y `PUBLIC`, y el catálogo público solo muestra las `PUBLIC`. Al adjuntar una
+  imagen sin visibilidad explícita, esta queda `PRIVATE` (valor por defecto de
+  `ImageVisibility.fromValue`).
+
+`GET /public/project/{id}` pasó a devolver `PublicProjectResponse` (los mismos datos que el
+listado público: título, estilo, medidas, categoría, estado, materiales y galería pública), **sin
+contrato, sin pagos y sin datos de los usuarios**. El detalle completo sigue disponible en
+`GET /projects/{id}/details`, que ya exige token y la participación en el proyecto.
+
+> **Cambio de contrato para el frontend:** `GET /public/project/{id}` ya no devuelve
+> `ProjectDetailsResponse`. Hay que actualizar las colecciones de Bruno y el front para consumir
+> el DTO público; el detalle con contrato y pagos se pide a `GET /projects/{projectId}/details`.
+
 ---
 
 ## 2. Estado de Módulos Migrados
@@ -32,7 +132,7 @@ En **`compadres-api`**, [`UserPrincipal`](../src/main/java/com/compadres/shared/
 | :--- | :--- | :--- | :--- |
 | **Base de Datos (`Flyway`)** | `gestor-bd/schema.sql` y `data.sql` | ✅ Completado | `V1__init_schema.sql`, `V2__seed_catalogs.sql` y `V3__seed_colors.sql` listos. |
 | **Infraestructura (`shared`)** | `auth-api` / `gestor-api` | ✅ Completado | `SecurityConfig` (Security 7), `JwtService` (JJWT 0.12.6), `GlobalExceptionHandler` (`ProblemDetail`). |
-| **Autenticación (`auth`)** | `auth-api` | ✅ Completado | `POST /auth/login` y `POST /auth/register` (incluyendo activación de cuentas pre-registradas por teléfono/correo). |
+| **Autenticación (`auth`)** | `auth-api` | ✅ Completado | `POST /auth/login` (público), `POST /auth/signup` (auto-registro público de clientes, sin token) y `POST /auth/register` (alta/activación de clientes, **exclusiva del personal con rol `EMPLOYEE`**). |
 | **Catálogos (`catalog`)** | `gestor-api` | ✅ Completado | CRUD + Caché de Categorías (`/categories`), Materiales (`/materials`), Herrajes (`/chapes`), Colores (`/colors`) y Tags (`/tags`). |
 | **Usuarios y Direcciones (`users`)** | `gestor-api` + `fn_get_address` | ✅ Completado | Alta/edición/baja de clientes (`/users`) y CRUD de direcciones (`/users/{id}/addresses`) con dirección formateada. |
 | **Imágenes (`media`)** | `gestor-api` | ✅ Completado | Subida multipart, optimización de variantes (mediana y miniatura) con Thumbnailator, persistencia en MinIO y metadatos con `JdbcClient`. |

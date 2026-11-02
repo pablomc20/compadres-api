@@ -1,5 +1,7 @@
 package com.compadres.auth.dto;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -20,6 +22,11 @@ public record RegisterRequest(
         String email,
 
         @Size(min = 10, max = 13, message = "El teléfono debe tener entre 10 y 13 caracteres")
-        String phone
+        String phone,
+
+        /**
+         * ID de uno de los proyectos del cliente; requerido en {@code POST /auth/signup}.
+         */
+        UUID projectId
 ) {
 }

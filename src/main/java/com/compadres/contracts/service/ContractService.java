@@ -10,6 +10,7 @@ import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class ContractService {
     private final ContractRepository contractRepository;
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ContractResponse createContract(ContractRequest request) {
         if (contractRepository.existsByProjectId(request.projectId())) {
             throw new DataValidationException("Ya existe un contrato registrado para el proyecto con ID: " + request.projectId());
@@ -50,6 +52,7 @@ public class ContractService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ContractResponse patchContract(UUID contractId, PatchContractRequest request) {
         if (!contractRepository.findById(contractId).isPresent()) {
             throw new ResourceNotFoundException("No se encontró el contrato con ID: " + contractId);
@@ -61,6 +64,7 @@ public class ContractService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteContract(UUID contractId) {
         if (!contractRepository.findById(contractId).isPresent()) {
             throw new ResourceNotFoundException("No se encontró el contrato con ID: " + contractId);

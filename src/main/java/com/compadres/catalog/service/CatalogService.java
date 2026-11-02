@@ -20,6 +20,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +39,7 @@ public class CatalogService {
         return catalogRepository.findAllCategories();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryResponse createCategory(CatalogItemRequest request) {
@@ -46,6 +48,7 @@ public class CatalogService {
         return executeCatalogMutation("La categoría", () -> catalogRepository.createCategory(name, slug));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryResponse updateCategory(String categoryId, CatalogItemRequest request) {
@@ -56,6 +59,7 @@ public class CatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada: " + categoryId)));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public void deleteCategory(String categoryId) {
@@ -72,6 +76,7 @@ public class CatalogService {
         return catalogRepository.findAllMaterials();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "materials", allEntries = true)
     @Transactional
     public MaterialResponse createMaterial(CatalogItemRequest request) {
@@ -80,6 +85,7 @@ public class CatalogService {
         return executeCatalogMutation("El material", () -> catalogRepository.createMaterial(name, slug));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "materials", allEntries = true)
     @Transactional
     public MaterialResponse updateMaterial(String materialId, CatalogItemRequest request) {
@@ -90,6 +96,7 @@ public class CatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Material no encontrado: " + materialId)));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "materials", allEntries = true)
     @Transactional
     public void deleteMaterial(String materialId) {
@@ -106,6 +113,7 @@ public class CatalogService {
         return catalogRepository.findAllChapes();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "chapes", allEntries = true)
     @Transactional
     public ChapeResponse createChape(CatalogItemRequest request) {
@@ -114,6 +122,7 @@ public class CatalogService {
         return executeCatalogMutation("El herraje", () -> catalogRepository.createChape(name, slug));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "chapes", allEntries = true)
     @Transactional
     public ChapeResponse updateChape(String chapeId, CatalogItemRequest request) {
@@ -124,6 +133,7 @@ public class CatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Herraje no encontrado: " + chapeId)));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "chapes", allEntries = true)
     @Transactional
     public void deleteChape(String chapeId) {
@@ -140,6 +150,7 @@ public class CatalogService {
         return catalogRepository.findAllColors();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "colors", allEntries = true)
     @Transactional
     public ColorResponse createColor(CatalogItemRequest request) {
@@ -147,6 +158,7 @@ public class CatalogService {
         return executeCatalogMutation("El color", () -> catalogRepository.createColor(name));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "colors", allEntries = true)
     @Transactional
     public ColorResponse updateColor(String colorId, CatalogItemRequest request) {
@@ -156,6 +168,7 @@ public class CatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Color no encontrado: " + colorId)));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "colors", allEntries = true)
     @Transactional
     public void deleteColor(String colorId) {
@@ -172,6 +185,7 @@ public class CatalogService {
         return catalogRepository.findAllTags();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "tags", allEntries = true)
     @Transactional
     public TagResponse createTag(CatalogItemRequest request) {
@@ -180,6 +194,7 @@ public class CatalogService {
         return executeCatalogMutation("El tag", () -> catalogRepository.createTag(name, slug));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "tags", allEntries = true)
     @Transactional
     public TagResponse updateTag(String tagId, CatalogItemRequest request) {
@@ -190,6 +205,7 @@ public class CatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Tag no encontrado: " + tagId)));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(value = "tags", allEntries = true)
     @Transactional
     public void deleteTag(String tagId) {

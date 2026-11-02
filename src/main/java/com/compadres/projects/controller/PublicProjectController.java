@@ -2,8 +2,8 @@ package com.compadres.projects.controller;
 
 import java.util.UUID;
 
-import com.compadres.projects.dto.ProjectDetailsResponse;
 import com.compadres.projects.dto.PublicProjectPageResponse;
+import com.compadres.projects.dto.PublicProjectResponse;
 import com.compadres.projects.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,8 +27,11 @@ public class PublicProjectController {
         return ResponseEntity.ok(projectService.getPublicProjects(page, size));
     }
 
+    /**
+     * Detalle público del proyecto: solo datos de catálogo (sin contrato, pagos ni personas).
+     */
     @GetMapping("/project/{id}")
-    public ResponseEntity<ProjectDetailsResponse> getPublicProjectDetails(@PathVariable UUID id) {
-        return ResponseEntity.ok(projectService.getProjectDetails(id));
+    public ResponseEntity<PublicProjectResponse> getPublicProjectDetails(@PathVariable UUID id) {
+        return ResponseEntity.ok(projectService.getPublicProjectDetails(id));
     }
 }

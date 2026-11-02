@@ -13,6 +13,7 @@ import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public CreatePaymentResponse createPayment(CreatePaymentRequest request) {
         UUID projectId = request.idProject();
         if (projectId == null && request.idContract() != null) {
@@ -61,6 +63,7 @@ public class PaymentService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public PaymentResponse markPaymentAsPaid(UUID paymentId, MarkPaymentPaidRequest request) {
         if (!paymentRepository.findById(paymentId).isPresent()) {
             throw new ResourceNotFoundException("No se encontró el pago con ID: " + paymentId);
@@ -75,6 +78,7 @@ public class PaymentService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public void deletePayment(UUID paymentId) {
         if (!paymentRepository.findById(paymentId).isPresent()) {
             throw new ResourceNotFoundException("No se encontró el pago con ID: " + paymentId);

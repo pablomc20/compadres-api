@@ -2,18 +2,26 @@ package com.compadres.shared.exception;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @Slf4j
 @RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BaseCustomException.class)
@@ -33,6 +41,27 @@ public class GlobalExceptionHandler {
         return buildProblemDetail(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", description);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableRequestBody(HttpMessageNotReadableException ex) {
+        InvalidFormatException invalidFormat = findInvalidFormatCause(ex);
+        if (invalidFormat != null && UUID.class.equals(invalidFormat.getTargetType())) {
+            String field = invalidFormat.getPath().stream()
+                    .map(JacksonException.Reference::getPropertyName)
+                    .filter(Objects::nonNull)
+                    .reduce((first, last) -> last)
+                    .orElse("UUID");
+            return buildProblemDetail(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_UUID",
+                    "El campo '" + field + "' debe contener un UUID válido.");
+        }
+
+        return buildProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REQUEST_BODY",
+                "El cuerpo de la solicitud no es válido. Revisa que el JSON y sus valores tengan el formato esperado.");
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleSpringAuthenticationException(AuthenticationException ex) {
         return buildProblemDetail(HttpStatus.UNAUTHORIZED, "AUTHENTICATION_ERROR", "Credenciales inválidas");
@@ -45,6 +74,21 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_SERVER_ERROR",
                 "Ocurrió un error inesperado en el servidor");
+    }
+
+    private InvalidFormatException findInvalidFormatCause(Throwable throwable) {
+        Throwable cause = throwable;
+        while (cause != null) {
+            if (cause instanceof InvalidFormatException invalidFormat) {
+                return invalidFormat;
+            }
+            Throwable next = cause.getCause();
+            if (next == cause) {
+                break;
+            }
+            cause = next;
+        }
+        return null;
     }
 
     private ProblemDetail buildProblemDetail(HttpStatus status, String errorCode, String description) {
