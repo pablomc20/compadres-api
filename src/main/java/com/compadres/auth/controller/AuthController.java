@@ -9,6 +9,7 @@ import com.compadres.auth.dto.ResetPasswordRequest;
 import com.compadres.auth.dto.ResetPasswordResponse;
 import com.compadres.auth.dto.SignupResponse;
 import com.compadres.auth.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -60,14 +61,29 @@ public class AuthController {
 
     /**
      * Solicitud pública de código OTP temporal (15 min) para recuperar contraseña.
+     * Aplica rate limiting por IP y cooldown de 60s por usuario.
      */
     @PostMapping(
             value = "/forgot-password",
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ForgotPasswordResponse> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request) {
-        return ResponseEntity.ok(authService.forgotPassword(request));
+            @Valid @RequestBody ForgotPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        String clientIp = resolveClientIp(httpRequest);
+        return ResponseEntity.ok(authService.forgotPassword(request, clientIp));
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        if (request == null) {
+            return "unknown";
+        }
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        String remoteAddr = request.getRemoteAddr();
+        return (remoteAddr != null && !remoteAddr.isBlank()) ? remoteAddr : "unknown";
     }
 
     /**

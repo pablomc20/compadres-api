@@ -59,6 +59,12 @@
 			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
 
+		<!-- SMTP service -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
 		<!-- Acceso a Datos con JdbcClient y Flyway -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

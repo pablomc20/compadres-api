@@ -1,0 +1,1633 @@
+<mxfile host="65bd71144e">
+    <diagram id="casos-de-uso-general" name="0. Casos de Uso del Sistema (UML)">
+        <mxGraphModel dx="1923" dy="1517" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1500" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="sys-box" parent="1" style="shape=rect;fillColor=#fafafa;strokeColor=#4a5568;fontStyle=1;fontSize=18;fontColor=#2d3748;verticalAlign=top;align=left;spacingLeft=30;spacingTop=20;dashed=1;dashPattern=6 6;rounded=1;" value="Compadres API — Sistema Backend de Gestión de Carpintería (Spring Boot 4.1 + Java 25)" vertex="1">
+                    <mxGeometry height="1380" width="1400" x="300" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-public" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" value="Visitante / Público&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Sin token)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="115" width="60" x="80" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-client" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;" value="Cliente&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Rol CLIENT)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="115" width="60" x="80" y="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-employee" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;fontStyle=1;" value="Personal / Empleado&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Rol EMPLOYEE)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="115" width="60" x="1760" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;fontStyle=1;" value="Administrador&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(ADMIN: ROLE_ADMIN + ROLE_EMPLOYEE)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="115" width="60" x="1760" y="1100" as="geometry"/>
+                </mxCell>
+                <mxCell id="link-adm-emp" edge="1" parent="1" source="act-admin" style="endArrow=block;endSize=16;endFill=0;html=1;strokeWidth=2;strokeColor=#b85450;rounded=0;" target="act-employee">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec-auth" parent="1" style="shape=rect;fillColor=#f3e8ff;strokeColor=#9333ea;opacity=40;fontStyle=1;fontSize=12;fontColor=#9333ea;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;rounded=1;" value="AUTENTICACIÓN Y SEGURIDAD" vertex="1">
+                    <mxGeometry height="260" width="1320" x="340" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec-proj" parent="1" style="shape=rect;fillColor=#e0f2fe;strokeColor=#0284c7;opacity=40;fontStyle=1;fontSize=12;fontColor=#0284c7;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;rounded=1;" value="PROYECTOS Y PORTAFOLIO" vertex="1">
+                    <mxGeometry height="360" width="1320" x="340" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec-cust" parent="1" style="shape=rect;fillColor=#f0fdf4;strokeColor=#16a34a;opacity=40;fontStyle=1;fontSize=12;fontColor=#16a34a;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;rounded=1;" value="CLIENTES Y DIRECCIONES" vertex="1">
+                    <mxGeometry height="310" width="650" x="340" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec-fin" parent="1" style="shape=rect;fillColor=#fefce8;strokeColor=#ca8a04;opacity=40;fontStyle=1;fontSize=12;fontColor=#ca8a04;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;rounded=1;" value="CONTRATOS Y PAGOS" vertex="1">
+                    <mxGeometry height="310" width="650" x="1010" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="sec-cat" parent="1" style="shape=rect;fillColor=#fff7ed;strokeColor=#ea580c;opacity=40;fontStyle=1;fontSize=12;fontColor=#ea580c;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;rounded=1;" value="CATÁLOGOS Y MULTIMEDIA" vertex="1">
+                    <mxGeometry height="300" width="1320" x="340" y="1080" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-login" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Iniciar Sesión&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /auth/login (JWT si activo)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="370" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-signup" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Auto-registrarse (Signup)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /auth/signup (Pre-registro + projectId propio)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="230" x="370" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-forgot" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Solicitar Código OTP&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /auth/forgot-password (6 dígitos)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="660" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-reset" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Restablecer Contraseña&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /auth/reset-password (Valida OTP)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="950" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-register" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Alta y Activación de Cliente&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /auth/register (Rol EMPLOYEE)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="260" x="1330" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-pub-list" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Portafolio Público&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /public/projectlist (Paginado)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="370" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-pub-item" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Ver Proyecto en Portafolio&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /public/project/{id} (Sin datos sensibles)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="245" x="660" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-my-proj" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Mis Proyectos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /projectusers/{client|employee}&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="230" x="370" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-proj-det" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Ver Detalle Completo de Proyecto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /projects/{id}/details (Contrato, pagos)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="255" x="660" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-proj-status" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Historial de Estados&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /projects/status/{id}&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="370" y="630" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-create-proj" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Crear Proyecto Completo&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /projects (Con materiales, pagos)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="260" x="1330" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-next-status" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Avanzar Estado de Proyecto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /projects/status (Máquina estados)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="260" x="1330" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-attach-img" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Adjuntar Foto / Evidencia&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST /projects/images/create&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="230" x="1010" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-emp-clients" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Cartera de Clientes&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /projects/{id}/details-client&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="260" x="1330" y="620" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-my-profile" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Mi Perfil&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /users/{id} (UserAccessGuard)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="370" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-my-addr" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Gestionar Mis Direcciones&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;CRUD /users/{id}/addresses/** (Titular)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="245" x="370" y="920" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-crud-cust" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Pre-registrar y Gestionar Clientes&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST, PATCH, DELETE /users, GET /clients&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="70" width="275" x="670" y="840" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-contracts" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ca8a04;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Gestionar Contratos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST, PATCH, DELETE /contracts (EMPLOYEE; ADMIN incluido)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="250" x="1060" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-payments" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ca8a04;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Gestionar Pagos de Proyecto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST, PATCH, DELETE /payments (EMPLOYEE; ADMIN incluido)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="250" x="1060" y="920" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-pay-mark" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ca8a04;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Marcar Pago como Liquidado&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;PATCH /payments/{id}/pay (Rol EMPLOYEE)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="250" x="1360" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-pub-cat" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Consultar Catálogos Públicos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /{cat}/all (Público sin token)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="370" y="1140" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-render-img" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Visualizar Archivos de Imagen&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;GET /images/file/** (Público MinIO)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="370" y="1260" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-upload-img" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Subir / Eliminar Imágenes&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST, DELETE /images (EMPLOYEE; ADMIN incluido)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="65" width="270" x="1000" y="1150" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-admin-cat" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;fontSize=13;fontStyle=0;spacing=4;shadow=0;" value="&lt;b&gt;Administrar Catálogos Base (CRUD)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#718096;&quot;&gt;POST, PUT, DELETE en catálogos (Rol ADMIN)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="70" width="280" x="1330" y="1230" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-login" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-login">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-signup" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-signup">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-forgot" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-forgot">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-list" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-pub-list">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-item" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-pub-item">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-cat" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-pub-cat">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-pub-img" edge="1" parent="1" source="act-public" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-render-img">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cli-myproj" edge="1" parent="1" source="act-client" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-my-proj">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cli-projdet" edge="1" parent="1" source="act-client" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-proj-det">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cli-status" edge="1" parent="1" source="act-client" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-proj-status">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cli-prof" edge="1" parent="1" source="act-client" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-my-profile">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cli-addr" edge="1" parent="1" source="act-client" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-my-addr">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-reg" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-register">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-create" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-create-proj">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-status" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-next-status">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-img" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-attach-img">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-cli" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-emp-clients">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-crudc" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-crud-cust">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-cont" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-contracts">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-pay" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-payments">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-paym" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-pay-mark">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-upimg" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-upload-img">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-emp-projdet" edge="1" parent="1" source="act-employee" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-proj-det">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-adm-cat" edge="1" parent="1" source="act-admin" style="endArrow=none;html=1;strokeColor=#4a5568;strokeWidth=1.5;" target="uc-admin-cat">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel-ext-reset-forgot" edge="1" parent="1" source="uc-reset" style="dashed=1;endArrow=open;html=1;strokeColor=#4a5568;strokeWidth=1.5;fontSize=11;" target="uc-forgot" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel-inc-proj-cont" edge="1" parent="1" source="uc-create-proj" style="dashed=1;endArrow=open;html=1;strokeColor=#4a5568;strokeWidth=1.5;fontSize=11;" target="uc-contracts" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel-inc-proj-pay" edge="1" parent="1" source="uc-create-proj" style="dashed=1;endArrow=open;html=1;strokeColor=#4a5568;strokeWidth=1.5;fontSize=11;" target="uc-payments" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel-ext-status-img" edge="1" parent="1" source="uc-attach-img" style="dashed=1;endArrow=open;html=1;strokeColor=#4a5568;strokeWidth=1.5;fontSize=11;" target="uc-next-status" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="crear-proyecto" name="1. Crear proyecto">
+        <mxGraphModel dx="1170" dy="1517" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1700" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="590" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="selectType" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Seleccionar tipo de proyecto&lt;br&gt;&lt;b&gt;NEW · WARRANTY / REPAIR · PORTAFOLIO&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="85" width="360" x="500" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="projectData" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Registrar información del proyecto&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;(Cliente, empleado, categoría, medidas, materiales, colores, chapes, imágenes)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="75" width="340" x="510" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="contractDecision" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Requiere&lt;br&gt;contrato?" vertex="1">
+                    <mxGeometry height="100" width="140" x="610" y="365" as="geometry"/>
+                </mxCell>
+                <mxCell id="contractData" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Registrar datos del contrato&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;(Estatus inicial: NOT_APPLIED)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="75" width="250" x="180" y="535" as="geometry"/>
+                </mxCell>
+                <mxCell id="payments" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Definir esquema de pagos&lt;br&gt;&lt;b&gt;1, 2 o 3 pagos (FIRST · SECOND · FINAL)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="75" width="300" x="530" y="555" as="geometry"/>
+                </mxCell>
+                <mxCell id="dates" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Registrar fecha de inicio&lt;br&gt;y fecha estimada o fecha real finalizado" vertex="1">
+                    <mxGeometry height="75" width="280" x="540" y="685" as="geometry"/>
+                </mxCell>
+                <mxCell id="validate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Validar información del proyecto&lt;br&gt;&lt;b&gt;POST /projects (Rol EMPLOYEE)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="65" width="280" x="540" y="815" as="geometry"/>
+                </mxCell>
+                <mxCell id="validDecision" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Los datos&lt;br&gt;son válidos?" vertex="1">
+                    <mxGeometry height="100" width="140" x="610" y="925" as="geometry"/>
+                </mxCell>
+                <mxCell id="correct" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Mostrar errores (400 ProblemDetail)&lt;br&gt;y corregir datos" vertex="1">
+                    <mxGeometry height="75" width="250" x="170" y="937.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="create" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Crear y guardar proyecto en transacción&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;(Proyecto + Catálogos + Contrato + Pagos + Bitácora)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="75" width="320" x="520" y="1075" as="geometry"/>
+                </mxCell>
+                <mxCell id="saveDecision" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Se guardó&lt;br&gt;correctamente?" vertex="1">
+                    <mxGeometry height="100" width="140" x="610" y="1185" as="geometry"/>
+                </mxCell>
+                <mxCell id="saveError" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Notificar error del sistema&lt;br&gt;y permitir reintento" vertex="1">
+                    <mxGeometry height="80" width="250" x="950" y="1195" as="geometry"/>
+                </mxCell>
+                <mxCell id="success" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 201 · Proyecto creado correctamente&lt;br&gt;&lt;b&gt;CreateProjectResponse (idProject)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="70" width="310" x="525" y="1340" as="geometry"/>
+                </mxCell>
+                <mxCell id="end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="180" x="590" y="1455" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="selectType">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="selectType" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="projectData">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="projectData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="contractDecision">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="contractDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="contractData" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="contractDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="payments" value="No (DELIVERED)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="contractData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="payments">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="dates">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="dates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="validate">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="validate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="validDecision">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="validDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="correct" value="No">
+                    <mxGeometry relative="1" x="0.013" y="13" as="geometry">
+                        <mxPoint x="1" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10-back" edge="1" parent="1" source="correct" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;dashed=1;" target="projectData" value="Reintentar">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="110" y="975"/>
+                            <mxPoint x="110" y="288"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" source="validDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="create" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e13" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="saveDecision">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e14" edge="1" parent="1" source="saveDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="saveError" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e15" edge="1" parent="1" source="saveDecision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="success" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e17" edge="1" parent="1" source="success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="crear-usuario" name="2. Crear usuario">
+        <mxGraphModel dx="3990" dy="2280" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1850" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="u-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-channel" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Quién&lt;br&gt;registra?" vertex="1">
+                    <mxGeometry height="100" width="140" x="730" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-public-route" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Cliente&lt;br&gt;&lt;b&gt;POST /auth/signup&lt;/b&gt;&lt;br&gt;Ruta pública" vertex="1">
+                    <mxGeometry height="85" width="280" x="180" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-project-id-step" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;spacing=10;" value="Solicitar &lt;b&gt;ID de proyecto (projectId)&lt;/b&gt;&lt;br&gt;que el cliente usará para acreditar su cuenta" vertex="1">
+                    <mxGeometry height="80" width="280" x="180" y="380" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-project-id-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿El proyecto existe y&lt;br&gt;pertenece al cliente&lt;br&gt;pre-registrado?" vertex="1">
+                    <mxGeometry height="105" width="170" x="715" y="980" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-project-id-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;" value="HTTP 400 · Rechazar registro&lt;br&gt;El proyecto no existe o no pertenece a esta cuenta" vertex="1">
+                    <mxGeometry height="85" width="300" x="1130" y="990" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-employee-route" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Personal (EMPLOYEE o ADMIN)&lt;br&gt;&lt;b&gt;POST /auth/register&lt;/b&gt;&lt;br&gt;Requiere JWT y rol EMPLOYEE" vertex="1">
+                    <mxGeometry height="85" width="310" x="1110" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-auth-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Token válido&lt;br&gt;y rol EMPLOYEE&lt;br&gt;(incluye ADMIN)?" vertex="1">
+                    <mxGeometry height="100" width="150" x="1190" y="395" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-auth-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Rechazar solicitud&lt;br&gt;401 / 403 ProblemDetail" vertex="1">
+                    <mxGeometry height="75" width="230" x="1150" y="545" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-auth-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1190" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-form" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Capturar datos del cliente&lt;br&gt;&lt;b&gt;Nombre, contraseña y projectId&lt;/b&gt;&lt;br&gt;Correo o teléfono (al menos uno)" vertex="1">
+                    <mxGeometry height="100" width="310" x="645" y="495" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-valid-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Datos válidos?&lt;br&gt;Formato y campos requeridos" vertex="1">
+                    <mxGeometry height="110" width="160" x="720" y="645" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-valid-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Mostrar errores de validación&lt;br&gt;y corregir datos" vertex="1">
+                    <mxGeometry height="80" width="270" x="185" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-exists-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Existe usuario pre-registrado&lt;br&gt;con ese correo o teléfono?" vertex="1">
+                    <mxGeometry height="120" width="190" x="705" y="805" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-not-found-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · Rechazar petición&lt;br&gt;&lt;b&gt;No existe pre-registro previo:&lt;/b&gt;&lt;br&gt;Contactar al administrador para&lt;br&gt;actualizar teléfono o correo actual" vertex="1">
+                    <mxGeometry height="95" width="300" x="1130" y="817.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-not-found-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1560" y="912.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-duplicate-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Correo o teléfono&lt;br&gt;pertenece a una cuenta ya activa?" vertex="1">
+                    <mxGeometry height="120" width="180" x="710" y="1160" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-duplicate-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Rechazar registro&lt;br&gt;Identificador ya está en uso" vertex="1">
+                    <mxGeometry height="80" width="270" x="185" y="1180" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-duplicate-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="245" y="1300" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-account-note" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontColor=#666666;" value="Se reutiliza el mismo user_id de la cuenta pre-registrada para conservar sus proyectos." vertex="1">
+                    <mxGeometry height="45" width="440" x="580" y="1465" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-channel-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Registro&lt;br&gt;público?" vertex="1">
+                    <mxGeometry height="100" width="150" x="725" y="1345" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-pending" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Completar y activar cuenta CLIENT pre-registrada&lt;br&gt;&lt;b&gt;enabled = true&lt;/b&gt;&lt;br&gt;Cuenta lista para iniciar sesión" vertex="1">
+                    <mxGeometry height="100" width="320" x="170" y="1530" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-active" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Activar cuenta CLIENT pre-registrada&lt;br&gt;&lt;b&gt;enabled = true&lt;/b&gt;&lt;br&gt;Conserva el user_id y sus proyectos" vertex="1">
+                    <mxGeometry height="100" width="340" x="1110" y="1530" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-public-response" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 201 · Registro completado&lt;br&gt;&lt;b&gt;Sin token&lt;/b&gt;&lt;br&gt;El cliente inicia sesión en /login" vertex="1">
+                    <mxGeometry height="90" width="320" x="170" y="1690" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-employee-response" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 · Cuenta activa&lt;br&gt;&lt;b&gt;Devuelve AuthResponse con token&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="340" x="1110" y="1690" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-public-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="255" y="1830" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-employee-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1205" y="1830" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e1" edge="1" parent="1" source="u-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-channel">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e2" edge="1" parent="1" source="u-channel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-public-route" value="Cliente">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e3" edge="1" parent="1" source="u-channel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-employee-route" value="Empleado">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e4-proj" edge="1" parent="1" source="u-public-route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-project-id-step">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e4-check" edge="1" parent="1" source="u-project-id-step" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-form">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e5" edge="1" parent="1" source="u-employee-route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-auth-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e6" edge="1" parent="1" source="u-auth-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-auth-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e7" edge="1" parent="1" source="u-auth-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-auth-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e8" edge="1" parent="1" source="u-auth-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-form" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e9" edge="1" parent="1" source="u-form" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-valid-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e10" edge="1" parent="1" source="u-valid-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-valid-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e12" edge="1" parent="1" source="u-valid-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-exists-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e12-no" edge="1" parent="1" source="u-exists-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-not-found-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e12-no-end" edge="1" parent="1" source="u-not-found-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-not-found-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e12-yes" edge="1" parent="1" source="u-exists-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-project-id-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e-project-no" edge="1" parent="1" source="u-project-id-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="u-project-id-error" value="No">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1440" y="1300" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u-e-project-yes" edge="1" parent="1" source="u-project-id-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-duplicate-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e-project-error-end" edge="1" parent="1" source="u-project-id-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-not-found-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e13" edge="1" parent="1" source="u-duplicate-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-duplicate-error" value="Sí">
+                    <mxGeometry relative="1" x="-0.12" y="-10" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u-e14" edge="1" parent="1" source="u-duplicate-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="u-duplicate-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e15" edge="1" parent="1" source="u-duplicate-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-channel-check" value="No">
+                    <mxGeometry relative="1" x="-0.4" y="20" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u-e16" edge="1" parent="1" source="u-channel-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-pending" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e17" edge="1" parent="1" source="u-channel-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-active" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e18" edge="1" parent="1" source="u-pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-public-response">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e19" edge="1" parent="1" source="u-active" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-employee-response">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e20" edge="1" parent="1" source="u-public-response" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-public-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="u-e21" edge="1" parent="1" source="u-employee-response" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="u-employee-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="registrar-cliente" name="2.1 Registrar cliente (auto-registro)">
+        <mxGraphModel dx="1996" dy="1059" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="rc-0"/>
+                <mxCell id="rc-1" parent="rc-0"/>
+                <mxCell id="rc-start" parent="rc-1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="610" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-route" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Cliente&lt;br&gt;&lt;b&gt;POST /auth/signup&lt;/b&gt;&lt;br&gt;Ruta pública" vertex="1">
+                    <mxGeometry height="85" width="300" x="550" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-form" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;spacing=10;" value="Capturar datos del cliente&lt;br&gt;&lt;b&gt;Nombre, contraseña, email/teléfono&lt;/b&gt;&lt;br&gt;y projectId" vertex="1">
+                    <mxGeometry height="100" width="340" x="530" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-valid" parent="rc-1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Datos válidos?&lt;br&gt;Campos y formato" vertex="1">
+                    <mxGeometry height="105" width="170" x="615" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-valid-error" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 400&lt;br&gt;Mostrar errores y corregir datos" vertex="1">
+                    <mxGeometry height="75" width="280" x="120" y="415" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-project" parent="rc-1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Existe el proyecto&lt;br&gt;y pertenece al cliente&lt;br&gt;pre-registrado?" vertex="1">
+                    <mxGeometry height="115" width="190" x="605" y="555" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-project-error" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;" value="HTTP 400&lt;br&gt;Proyecto inexistente o no asociado" vertex="1">
+                    <mxGeometry height="75" width="290" x="1020" y="575" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-complete" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Completar cuenta CLIENT&lt;br&gt;Reutilizar user_id y conservar proyectos&lt;br&gt;&lt;b&gt;enabled = true&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="100" width="350" x="525" y="720" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-response" parent="rc-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 201 · Registro exitoso&lt;br&gt;&lt;b&gt;Sin token&lt;/b&gt;&lt;br&gt;El cliente inicia sesión en /login" vertex="1">
+                    <mxGeometry height="90" width="350" x="525" y="860" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-end" parent="rc-1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="625" y="990" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e1" edge="1" parent="rc-1" source="rc-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-route">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e2" edge="1" parent="rc-1" source="rc-route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-form">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e3" edge="1" parent="rc-1" source="rc-form" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-valid">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e4" edge="1" parent="rc-1" source="rc-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rc-valid-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e5" edge="1" parent="rc-1" source="rc-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-project" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e6" edge="1" parent="rc-1" source="rc-project" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rc-project-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e7" edge="1" parent="rc-1" source="rc-project" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-complete" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e8" edge="1" parent="rc-1" source="rc-complete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-response">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rc-e9" edge="1" parent="rc-1" source="rc-response" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rc-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="registrar-por-empleado" name="2.2 Registrar cliente por empleado">
+        <mxGraphModel dx="1738" dy="1371" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1450" math="0" shadow="0">
+            <root>
+                <mxCell id="re-0"/>
+                <mxCell id="re-1" parent="re-0"/>
+                <mxCell id="re-start" parent="re-1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="610" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-actor" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;spacing=10;" value="Empleado / Administrador&lt;br&gt;con JWT" vertex="1">
+                    <mxGeometry height="75" width="300" x="550" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-route" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="&lt;b&gt;POST /auth/register&lt;/b&gt;&lt;br&gt;Alta o activación de un cliente" vertex="1">
+                    <mxGeometry height="85" width="330" x="535" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-auth" parent="re-1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Token válido&lt;br&gt;y rol EMPLOYEE?" vertex="1">
+                    <mxGeometry height="100" width="160" x="620" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-auth-error" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="Rechazar solicitud&lt;br&gt;401 / 403 ProblemDetail" vertex="1">
+                    <mxGeometry height="75" width="270" x="1030" y="385" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-form" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;spacing=10;" value="Capturar datos del cliente&lt;br&gt;&lt;b&gt;Nombre, contraseña, email/teléfono&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="340" x="530" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-valid" parent="re-1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Datos válidos&lt;br&gt;y no duplicados?" vertex="1">
+                    <mxGeometry height="100" width="170" x="615" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-error" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 400&lt;br&gt;Correo/teléfono inválido o en uso" vertex="1">
+                    <mxGeometry height="75" width="280" x="120" y="675" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-existing" parent="re-1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Cliente pre-registrado?" vertex="1">
+                    <mxGeometry height="95" width="180" x="610" y="805" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-activate" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Activar cuenta existente&lt;br&gt;Conservar user_id y proyectos&lt;br&gt;&lt;b&gt;enabled = true&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="330" x="970" y="945" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-create" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Crear nueva cuenta CLIENT&lt;br&gt;&lt;b&gt;enabled = false&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="300" x="120" y="950" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-response" parent="re-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 · AuthResponse&lt;br&gt;Devuelve token JWT de la cuenta CLIENT" vertex="1">
+                    <mxGeometry height="85" width="350" x="525" y="1100" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-end" parent="re-1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="625" y="1230" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-note" parent="re-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontColor=#666666;" value="Nota: actualmente no existe un endpoint para registrar cuentas EMPLOYEE; el empleado registra o activa cuentas CLIENT." vertex="1">
+                    <mxGeometry height="45" width="720" x="340" y="1320" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e1" edge="1" parent="re-1" source="re-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-actor">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e2" edge="1" parent="re-1" source="re-actor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-route">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e3" edge="1" parent="re-1" source="re-route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-auth">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e4" edge="1" parent="re-1" source="re-auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="re-auth-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e5" edge="1" parent="re-1" source="re-auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-form" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e6" edge="1" parent="re-1" source="re-form" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-valid">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e7" edge="1" parent="re-1" source="re-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="re-error" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e8" edge="1" parent="re-1" source="re-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-existing" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e9" edge="1" parent="re-1" source="re-existing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-activate" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e10" edge="1" parent="re-1" source="re-existing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-create" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e11" edge="1" parent="re-1" source="re-activate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-response">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e12" edge="1" parent="re-1" source="re-create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-response">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="re-e13" edge="1" parent="re-1" source="re-response" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="re-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="login-acceso" name="3. Login y control de acceso">
+        <mxGraphModel dx="2418" dy="1382" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1550" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="l-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="660" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-input" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Capturar credenciales de acceso&lt;br&gt;&lt;b&gt;username (correo o teléfono) + password&lt;/b&gt;&lt;br&gt;POST /auth/login" vertex="1">
+                    <mxGeometry height="90" width="340" x="580" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-valid-format" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Campos&lt;br&gt;completos?" vertex="1">
+                    <mxGeometry height="100" width="150" x="675" y="265" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-format-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 400 · VALIDATION_ERROR&lt;br&gt;Solicitar correo/teléfono y contraseña" vertex="1">
+                    <mxGeometry height="80" width="280" x="180" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-lookup" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Buscar usuario por email o teléfono&lt;br&gt;y verificar hash BCrypt de contraseña" vertex="1">
+                    <mxGeometry height="80" width="320" x="590" y="415" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cred-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Credenciales&lt;br&gt;válidas?" vertex="1">
+                    <mxGeometry height="100" width="150" x="675" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-cred-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 401 · AUTHENTICATION_ERROR&lt;br&gt;Credenciales inválidas (ProblemDetail)" vertex="1">
+                    <mxGeometry height="80" width="290" x="180" y="550" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-enabled-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Cuenta activa?&lt;br&gt;&lt;b&gt;enabled = true&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="110" width="160" x="670" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-disabled-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 401 · Cuenta inactiva&lt;br&gt;Notificar que la cuenta sigue&lt;br&gt;pendiente de activación por el personal" vertex="1">
+                    <mxGeometry height="90" width="300" x="1080" y="700" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-disabled-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1155" y="835" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-jwt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Generar token JWT firmado (HS256)&lt;br&gt;y devolver &lt;b&gt;AuthResponse (HTTP 200)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="340" x="580" y="855" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-role-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Rol del&lt;br&gt;usuario?" vertex="1">
+                    <mxGeometry height="100" width="150" x="675" y="985" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-client-portal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Redirigir a Portal del Cliente&lt;br&gt;&lt;b&gt;/mi-proyecto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;Seguimiento de pedidos, barra de progreso,&lt;br&gt;pagos, contrato y chat con carpintero&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="105" width="330" x="200" y="1140" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-admin-portal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Redirigir a Panel de Administración&lt;br&gt;&lt;b&gt;/admin (Modo Oscuro)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;Gestión de proyectos, estados, fotos,&lt;br&gt;clientes, contratos, pagos y catálogos&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="105" width="330" x="970" y="1140" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-end-client" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="290" y="1300" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-end-admin" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1060" y="1300" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e1" edge="1" parent="1" source="l-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-input">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e2" edge="1" parent="1" source="l-input" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-valid-format">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e3" edge="1" parent="1" source="l-valid-format" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="l-format-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e3-back" edge="1" parent="1" source="l-format-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;dashed=1;" target="l-input" value="Corregir">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="320" y="175"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l-e4" edge="1" parent="1" source="l-valid-format" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-lookup" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e5" edge="1" parent="1" source="l-lookup" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-cred-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e6" edge="1" parent="1" source="l-cred-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="l-cred-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e6-back" edge="1" parent="1" source="l-cred-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;dashed=1;" target="l-input" value="Reintentar">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="120" y="590"/>
+                            <mxPoint x="120" y="175"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l-e7" edge="1" parent="1" source="l-cred-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-enabled-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e8" edge="1" parent="1" source="l-enabled-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="l-disabled-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e9" edge="1" parent="1" source="l-disabled-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="l-disabled-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e10" edge="1" parent="1" source="l-enabled-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-jwt" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e11" edge="1" parent="1" source="l-jwt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-role-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e12" edge="1" parent="1" source="l-role-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-client-portal" value="CLIENT">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e13" edge="1" parent="1" source="l-role-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-admin-portal" value="EMPLOYEE / ADMIN">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e14" edge="1" parent="1" source="l-client-portal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-end-client">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-e15" edge="1" parent="1" source="l-admin-portal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="l-end-admin">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="maquina-estados" name="4. Máquina de estados e imágenes">
+        <mxGraphModel dx="3106" dy="1517" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1850" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="s-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-role-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿JWT válido y&lt;br&gt;rol EMPLOYEE?" vertex="1">
+                    <mxGeometry height="100" width="160" x="720" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-role-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 401 / 403&lt;br&gt;Solo el personal puede avanzar estados" vertex="1">
+                    <mxGeometry height="75" width="280" x="1120" y="137.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-current" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Consultar estatus actual del proyecto&lt;br&gt;&lt;b&gt;GET /projects/status/{projectId}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="75" width="330" x="635" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-pipeline-note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;spacing=8;align=left;" value="&lt;b&gt;Secuencia de fases (ProjectStatus):&lt;/b&gt;&lt;br&gt;0. NOT_APPLIED → 1. DESIGNED (Diseño creado)&lt;br&gt;1. DESIGNED → 2. ACQUIRED (Adquiriendo materiales)&lt;br&gt;2. ACQUIRED → 3. CUT (Haciendo cortes)&lt;br&gt;3. CUT → 4. ASSEMBLED (Armando mueble)&lt;br&gt;4. ASSEMBLED → 5. FINISHED (Exige foto &lt;b&gt;PROGRESS&lt;/b&gt;)&lt;br&gt;5. FINISHED → 6. DELIVERED (Exige foto &lt;b&gt;FINAL&lt;/b&gt;)" vertex="1">
+                    <mxGeometry height="150" width="380" x="140" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-img-req-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿El estado actual es&lt;br&gt;&lt;b&gt;ASSEMBLED&lt;/b&gt; o &lt;b&gt;FINISHED&lt;/b&gt;&lt;br&gt;(exige evidencia)?" vertex="1">
+                    <mxGeometry height="125" width="200" x="700" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-upload-file" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Subir fotografía(s) de evidencia&lt;br&gt;&lt;b&gt;POST /images (multipart/form-data)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;JPEG · PNG · GIF · WEBP&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="320" x="180" y="570" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-minio" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Generar 3 variantes con Thumbnailator&lt;br&gt;&lt;b&gt;(_orig · _med · _thumb)&lt;/b&gt;&lt;br&gt;Subir a MinIO y guardar en BD → &lt;b&gt;idImages&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="320" x="180" y="710" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-opt-img" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="(Opcional) Adjuntar imágenes al proyecto&lt;br&gt;&lt;b&gt;POST /projects/images/create&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;type: INITIAL | PROGRESS | FINAL | PORTAFOLIO | GARANTY&lt;br&gt;visibility: PRIVATE | CLIENT | PUBLIC&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="95" width="360" x="1050" y="570" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-post-status" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Solicitar avance de estatus&lt;br&gt;&lt;b&gt;POST /projects/status&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;{ projectId, userId, imagesIds }&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="85" width="330" x="635" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-validate-imgs" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Cumple imagen&lt;br&gt;requerida?" vertex="1">
+                    <mxGeometry height="105" width="160" x="720" y="985" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-img-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;Se requieren identificadores de imagen&lt;br&gt;(PROGRESS o FINAL) para avanzar" vertex="1">
+                    <mxGeometry height="85" width="300" x="190" y="995" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-tx-update" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Transacción en Base de Datos:&lt;br&gt;1. Actualizar &lt;b&gt;projects.status = nextStatus&lt;/b&gt; (y real_end_date si DELIVERED)&lt;br&gt;2. Insertar historial en &lt;b&gt;status_history&lt;/b&gt;&lt;br&gt;3. Crear notificación &lt;b&gt;NEW_STATUS&lt;/b&gt; para el cliente" vertex="1">
+                    <mxGeometry height="105" width="440" x="580" y="1145" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-success" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 204 No Content&lt;br&gt;Barra de progreso actualizada para el cliente" vertex="1">
+                    <mxGeometry height="75" width="340" x="630" y="1305" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="1430" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e1" edge="1" parent="1" source="s-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-role-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e2" edge="1" parent="1" source="s-role-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="s-role-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e3" edge="1" parent="1" source="s-role-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-current" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e4" edge="1" parent="1" source="s-current" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-img-req-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e5" edge="1" parent="1" source="s-img-req-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-upload-file" value="Sí (Obligatoria)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e6" edge="1" parent="1" source="s-upload-file" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-minio">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e7" edge="1" parent="1" source="s-minio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-post-status">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e8" edge="1" parent="1" source="s-img-req-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-post-status" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e8-opt" edge="1" parent="1" source="s-img-req-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;dashed=1;" target="s-opt-img" value="Foto opcional">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e8-opt2" edge="1" parent="1" source="s-opt-img" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;dashed=1;" target="s-post-status">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e9" edge="1" parent="1" source="s-post-status" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-validate-imgs">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e10" edge="1" parent="1" source="s-validate-imgs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="s-img-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e10-back" edge="1" parent="1" source="s-img-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;dashed=1;" target="s-upload-file" value="Subir foto">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="120" y="1038"/>
+                            <mxPoint x="120" y="615"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s-e11" edge="1" parent="1" source="s-validate-imgs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-tx-update" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e12" edge="1" parent="1" source="s-tx-update" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-success">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="s-e13" edge="1" parent="1" source="s-success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="s-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="consulta-proyectos" name="5. Consulta proyectos (Cliente vs Público)">
+        <mxGraphModel dx="2433" dy="1188" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1700" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="v-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-context" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Tipo de&lt;br&gt;consulta?" vertex="1">
+                    <mxGeometry height="105" width="155" x="722.5" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-pub-list" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Portafolio Público (Sin token)&lt;br&gt;&lt;b&gt;GET /public/projectlist?page=0&amp;amp;size=10&lt;/b&gt;&lt;br&gt;Filtros por Categoría (/categories/all)" vertex="1">
+                    <mxGeometry height="90" width="330" x="170" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-pub-detail" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Seleccionar proyecto del portafolio&lt;br&gt;&lt;b&gt;GET /public/project/{id}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="330" x="170" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-pub-render" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Renderizar &lt;b&gt;PublicProjectResponse&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;• Título, estilo, medidas, materiales, colores y chapes&lt;br&gt;• Galería exclusiva de imágenes &lt;b&gt;PUBLIC&lt;/b&gt; (/images/file/{name})&lt;br&gt;• &lt;b&gt;Sin contrato, pagos ni datos personales&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="115" width="350" x="160" y="585" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-pub-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="260" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-priv-list" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Portal Cliente / Empleado (Con JWT)&lt;br&gt;&lt;b&gt;GET /projectusers/client&lt;/b&gt; o &lt;b&gt;/employee&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;?clientId={uuid}&amp;amp;type=IN_COURSE | NEW | FINISHED&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="350" x="1030" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-priv-detail-req" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Solicitar seguimiento completo del pedido&lt;br&gt;&lt;b&gt;GET /projects/{projectId}/details&lt;/b&gt;&lt;br&gt;&lt;b&gt;GET /projects/images/{projectId}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="350" x="1030" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-access-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Es EMPLOYEE o&lt;br&gt;participante del proyecto&lt;br&gt;(requireProjectAccess)?" vertex="1">
+                    <mxGeometry height="130" width="200" x="1105" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-access-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=10;" value="HTTP 403 · ForbiddenException&lt;br&gt;Sin permisos para consultar este proyecto" vertex="1">
+                    <mxGeometry height="80" width="290" x="670" y="605" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-img-filter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;spacing=10;" value="Filtro de visibilidad de imágenes:&lt;br&gt;• &lt;b&gt;CLIENT:&lt;/b&gt; ve fotos &lt;b&gt;CLIENT&lt;/b&gt; y &lt;b&gt;PUBLIC&lt;/b&gt;&lt;br&gt;• &lt;b&gt;EMPLOYEE:&lt;/b&gt; ve &lt;b&gt;PRIVATE&lt;/b&gt;, &lt;b&gt;CLIENT&lt;/b&gt; y &lt;b&gt;PUBLIC&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="350" x="1030" y="770" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-priv-render" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Renderizar &lt;b&gt;ProjectDetailsResponse&lt;/b&gt; en Portal:&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;1. Tarjeta técnica (materiales, medidas, fechas)&lt;br&gt;2. Barra de estado de 6 pasos con historial (&lt;b&gt;statusHistory&lt;/b&gt;)&lt;br&gt;3. Estado financiero (&quot;X de Y pagos realizados&quot; + contrato)&lt;br&gt;4. Botón &lt;b&gt;&quot;CHATEAR SOBRE ESTE PROYECTO&quot;&lt;/b&gt; (WhatsApp)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="130" width="390" x="1010" y="920" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-priv-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1130" y="1110" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e1" edge="1" parent="1" source="v-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-context">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e2" edge="1" parent="1" source="v-context" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-pub-list" value="Catálogo Público">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e3" edge="1" parent="1" source="v-pub-list" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-pub-detail">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e4" edge="1" parent="1" source="v-pub-detail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-pub-render">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e5" edge="1" parent="1" source="v-pub-render" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-pub-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e6" edge="1" parent="1" source="v-context" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-priv-list" value="Portal Autenticado">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e7" edge="1" parent="1" source="v-priv-list" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-priv-detail-req">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e8" edge="1" parent="1" source="v-priv-detail-req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-access-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e9" edge="1" parent="1" source="v-access-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="v-access-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e10" edge="1" parent="1" source="v-access-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-img-filter" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e11" edge="1" parent="1" source="v-img-filter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-priv-render">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="v-e12" edge="1" parent="1" source="v-priv-render" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="v-priv-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="contratos-pagos" name="6. Contratos y pagos">
+        <mxGraphModel dx="1896" dy="1006" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1650" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-op-choice" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Operación&lt;br&gt;financiera?" vertex="1">
+                    <mxGeometry height="110" width="160" x="720" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-contract-action" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Crear o actualizar&lt;br&gt;contrato?" vertex="1">
+                    <mxGeometry height="110" width="165" x="260" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-contract-create" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Crear contrato del proyecto&lt;br&gt;&lt;b&gt;POST /contracts&lt;/b&gt;&lt;br&gt;(Valida que no exista otro en el proyecto)" vertex="1">
+                    <mxGeometry height="85" width="280" x="40" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-contract-patch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Actualizar / Firmar contrato&lt;br&gt;&lt;b&gt;PATCH /contracts/{contractId}&lt;/b&gt;&lt;br&gt;(finalAmount, fileUrl, status, signed: true)" vertex="1">
+                    <mxGeometry height="85" width="290" x="370" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-contract-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Devuelve &lt;b&gt;ContractResponse&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;(finalAmount, numberPayments, numberPaymentsPaid, signedAt)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="85" width="380" x="152.5" y="610" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-contract-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="267.5" y="755" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-action" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Registrar nuevo&lt;br&gt;pago o liquidar?" vertex="1">
+                    <mxGeometry height="110" width="165" x="1140" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-create" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Registrar pago programado&lt;br&gt;&lt;b&gt;POST /payments&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;{ idProject/idContract, type: FIRST|SECOND|FINAL, amount }&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="330" x="830" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-dup-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Ya existe ese&lt;br&gt;type en el proyecto?" vertex="1">
+                    <mxGeometry height="110" width="165" x="912.5" y="600" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-dup-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;Ya existe un pago de ese tipo en el proyecto" vertex="1">
+                    <mxGeometry height="80" width="290" x="560" y="615" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-mark" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Marcar pago como liquidado&lt;br&gt;&lt;b&gt;PATCH /payments/{id}/pay&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;{ isPaid: true, paymentDate }&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="300" x="1250" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-sync" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Pago registrado / actualizado en BD&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;Actualiza contador &lt;b&gt;numberPaymentPaid&lt;/b&gt; en la vista&lt;br&gt;del contrato y portal del cliente (&quot;X de Y pagos&quot;)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="95" width="380" x="1035" y="780" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-pay-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1150" y="935" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e2" edge="1" parent="1" source="p-op-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-action" value="Contratos">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e3" edge="1" parent="1" source="p-contract-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-create" value="Crear">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e4" edge="1" parent="1" source="p-contract-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-patch" value="Actualizar / Firmar">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e5" edge="1" parent="1" source="p-contract-create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e6" edge="1" parent="1" source="p-contract-patch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e7" edge="1" parent="1" source="p-contract-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-contract-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e8" edge="1" parent="1" source="p-op-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-action" value="Pagos">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e9" edge="1" parent="1" source="p-pay-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-create" value="Nuevo pago">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e10" edge="1" parent="1" source="p-pay-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-mark" value="Liquidar pago">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e11" edge="1" parent="1" source="p-pay-create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-dup-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e12" edge="1" parent="1" source="p-pay-dup-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="p-pay-dup-err" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e13" edge="1" parent="1" source="p-pay-dup-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-sync" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e14" edge="1" parent="1" source="p-pay-mark" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-sync">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e15" edge="1" parent="1" source="p-pay-sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-pay-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-auth-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Token válido y&lt;br&gt;ROLE_EMPLOYEE?&lt;br&gt;(ADMIN incluido)" vertex="1">
+                    <mxGeometry height="90" width="160" x="720" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-auth-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 401 / 403 Forbidden&lt;br&gt;Exclusivo del personal (ProblemDetail)" vertex="1">
+                    <mxGeometry height="80" width="220" x="440" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-auth-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="110" x="290" y="137.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e1" edge="1" parent="1" source="p-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-auth-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e-auth-no" edge="1" parent="1" source="p-auth-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="p-auth-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e-auth-end" edge="1" parent="1" source="p-auth-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-auth-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p-e-auth-yes" edge="1" parent="1" source="p-auth-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="p-op-choice" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="clientes-direcciones" name="7. Clientes, pre-registro y direcciones">
+        <mxGraphModel dx="1705" dy="1229" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1750" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="c-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="760" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-module-choice" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Operación en&lt;br&gt;módulo /users?" vertex="1">
+                    <mxGeometry height="110" width="170" x="765" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-emp-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Rol&lt;br&gt;EMPLOYEE?" vertex="1">
+                    <mxGeometry height="100" width="150" x="345" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-emp-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 403 · Forbidden&lt;br&gt;Exclusivo del personal" vertex="1">
+                    <mxGeometry height="75" width="220" x="40" y="292.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-emp-action" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Acción sobre&lt;br&gt;clientes?" vertex="1">
+                    <mxGeometry height="105" width="160" x="340" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-pre-reg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Pre-registrar cliente&lt;br&gt;&lt;b&gt;POST /users&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;legalRepresentative, email/phone,&lt;br&gt;personType (FISICA|MORAL), taxId, legalName&lt;br&gt;Crea cuenta con &lt;b&gt;enabled = false&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="110" width="300" x="30" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-patch-user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Editar datos del cliente&lt;br&gt;&lt;b&gt;PATCH /users/{id}&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Si enabled = true no permite sobrescribir email;&lt;br&gt;actualiza teléfono, RFC, razón social o password&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="110" width="300" x="360" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-del-list" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Listar o dar de baja&lt;br&gt;• &lt;b&gt;GET /users/clients&lt;/b&gt; (selector id + name)&lt;br&gt;• &lt;b&gt;DELETE /users/{id}&lt;/b&gt; (baja lógica enabled=false)" vertex="1">
+                    <mxGeometry height="110" width="300" x="690" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-emp-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 / 201 / 204&lt;br&gt;Cliente listo para asignarse a un proyecto&lt;br&gt;o activar su cuenta en /auth/signup" vertex="1">
+                    <mxGeometry height="90" width="360" x="240" y="775" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-emp-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="345" y="920" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-guard-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Es EMPLOYEE o&lt;br&gt;el propio titular?&lt;br&gt;(UserAccessGuard)" vertex="1">
+                    <mxGeometry height="120" width="185" x="1220" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-guard-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 403 · ForbiddenException&lt;br&gt;No puede acceder a datos de otro usuario" vertex="1">
+                    <mxGeometry height="80" width="270" x="1420" y="295" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-action" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Operación de&lt;br&gt;ficha o dirección?" vertex="1">
+                    <mxGeometry height="110" width="175" x="1225" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-read" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Consultar perfil o direcciones&lt;br&gt;• &lt;b&gt;GET /users/{id}&lt;/b&gt; (UserDetailsResponse)&lt;br&gt;• &lt;b&gt;GET /users/{id}/addresses&lt;/b&gt;&lt;br&gt;(Incluye &lt;b&gt;formattedAddress&lt;/b&gt;)" vertex="1">
+                    <mxGeometry height="105" width="290" x="1020" y="625" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-write" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Crear / Editar / Eliminar dirección&lt;br&gt;• &lt;b&gt;POST / PUT /users/{id}/addresses&lt;/b&gt; (CP 5 dígitos)&lt;br&gt;• &lt;b&gt;DELETE /users/{id}/addresses/{addressId}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="105" width="320" x="1340" y="625" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-fk-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Dirección en uso&lt;br&gt;al eliminar?" vertex="1">
+                    <mxGeometry height="105" width="165" x="1417.5" y="785" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-fk-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;Asociada a una solicitud de proyecto" vertex="1">
+                    <mxGeometry height="80" width="270" x="1410" y="945" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 / 201 / 204&lt;br&gt;Devuelve &lt;b&gt;AddressResponse&lt;/b&gt; o &lt;b&gt;UserDetailsResponse&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="85" width="350" x="990" y="940" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-addr-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="1090" y="1080" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e1" edge="1" parent="1" source="c-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-module-choice">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e2" edge="1" parent="1" source="c-module-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-check" value="Gestión de Clientes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e3" edge="1" parent="1" source="c-emp-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="c-emp-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e4" edge="1" parent="1" source="c-emp-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-action" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e5" edge="1" parent="1" source="c-emp-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-pre-reg" value="Alta pre-registrada">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e6" edge="1" parent="1" source="c-emp-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-patch-user" value="Editar">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e7" edge="1" parent="1" source="c-emp-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-del-list" value="Listar / Baja">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e8" edge="1" parent="1" source="c-pre-reg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e9" edge="1" parent="1" source="c-patch-user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e10" edge="1" parent="1" source="c-del-list" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e11" edge="1" parent="1" source="c-emp-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-emp-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e12" edge="1" parent="1" source="c-module-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-guard-check" value="Ficha y Direcciones">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e13" edge="1" parent="1" source="c-guard-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="c-guard-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e14" edge="1" parent="1" source="c-guard-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-action" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e15" edge="1" parent="1" source="c-addr-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-read" value="Consulta (GET)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e16" edge="1" parent="1" source="c-addr-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-write" value="Mutación (POST/PUT/DELETE)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e17" edge="1" parent="1" source="c-addr-read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e18" edge="1" parent="1" source="c-addr-write" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-fk-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e19" edge="1" parent="1" source="c-addr-fk-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="c-addr-fk-err" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e20" edge="1" parent="1" source="c-addr-fk-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-ok" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="c-e21" edge="1" parent="1" source="c-addr-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="c-addr-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="gestion-catalogos" name="8. Gestión de catálogos y caché">
+        <mxGraphModel dx="2078" dy="1103" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1550" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="cat-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-target" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Seleccionar catálogo objetivo&lt;br&gt;&lt;b&gt;/categories · /materials · /chapes · /colors · /tags&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="380" x="610" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-op" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Tipo de&lt;br&gt;operación?" vertex="1">
+                    <mxGeometry height="105" width="155" x="722.5" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-get" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Consultar listado completo&lt;br&gt;&lt;b&gt;GET /{catalogo}/all&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="75" width="280" x="190" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-cache-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Existe en caché&lt;br&gt;(@Cacheable)?" vertex="1">
+                    <mxGeometry height="105" width="160" x="250" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-db-read" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Consultar PostgreSQL (JdbcClient)&lt;br&gt;y almacenar resultado en caché" vertex="1">
+                    <mxGeometry height="75" width="280" x="40" y="675" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-read-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 · Lista de elementos del catálogo&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;(id, name, slug)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="80" width="320" x="170" y="815" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-read-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="255" y="950" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-mut-type" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Crear/Editar&lt;br&gt;o Eliminar?" vertex="1">
+                    <mxGeometry height="105" width="160" x="1090" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-slug" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;POST /{catalogo}&lt;/b&gt; o &lt;b&gt;PUT /{catalogo}/{id}&lt;/b&gt;&lt;br&gt;Normalizar nombre y autogenerar &lt;b&gt;slug&lt;/b&gt; sin acentos" vertex="1">
+                    <mxGeometry height="85" width="320" x="780" y="555" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-dup-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Nombre o slug&lt;br&gt;duplicado?" vertex="1">
+                    <mxGeometry height="105" width="155" x="862.5" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-dup-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;Ya existe con ese nombre o slug" vertex="1">
+                    <mxGeometry height="75" width="260" x="540" y="705" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-delete" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Eliminar elemento&lt;br&gt;&lt;b&gt;DELETE /{catalogo}/{id}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="75" width="260" x="1230" y="555" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-fk-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Asociado a&lt;br&gt;algún proyecto?" vertex="1">
+                    <mxGeometry height="105" width="155" x="1282.5" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-fk-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;No se puede eliminar porque está&lt;br&gt;asociado a uno o más proyectos" vertex="1">
+                    <mxGeometry height="85" width="270" x="1225" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-evict" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="Persistir cambio en PostgreSQL e invalidar caché&lt;br&gt;&lt;b&gt;@CacheEvict(allEntries = true)&lt;/b&gt;&lt;br&gt;HTTP 200 / 201 / 204" vertex="1">
+                    <mxGeometry height="95" width="350" x="765" y="885" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-mut-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="150" x="865" y="1035" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e1" edge="1" parent="1" source="cat-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-target">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e2" edge="1" parent="1" source="cat-target" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-op">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e3" edge="1" parent="1" source="cat-op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-get" value="Lectura (GET)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e4" edge="1" parent="1" source="cat-get" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-cache-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e5" edge="1" parent="1" source="cat-cache-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-db-read" value="No (Miss)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e6" edge="1" parent="1" source="cat-cache-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-read-ok" value="Sí (Hit)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e7" edge="1" parent="1" source="cat-db-read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-read-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e8" edge="1" parent="1" source="cat-read-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-read-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e10" edge="1" parent="1" source="cat-mut-type" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-slug" value="POST / PUT">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e11" edge="1" parent="1" source="cat-slug" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-dup-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e12" edge="1" parent="1" source="cat-dup-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="cat-dup-err" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e13" edge="1" parent="1" source="cat-dup-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-evict" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e14" edge="1" parent="1" source="cat-mut-type" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-delete" value="DELETE">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e15" edge="1" parent="1" source="cat-delete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-fk-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e16" edge="1" parent="1" source="cat-fk-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="cat-fk-err" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e17" edge="1" parent="1" source="cat-fk-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-evict" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e18" edge="1" parent="1" source="cat-evict" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-mut-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-admin-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Token válido y&lt;br&gt;rol ADMIN?&lt;br&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot;&gt;(V4 role_type)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="95" width="160" x="880" y="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-admin-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 401 / 403 Forbidden&lt;br&gt;Mutaciones exclusivas de Administrador" vertex="1">
+                    <mxGeometry height="80" width="240" x="1100" y="267.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-admin-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="110" x="1390" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e9" edge="1" parent="1" source="cat-op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-admin-check" value="Escritura">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e-admin-no" edge="1" parent="1" source="cat-admin-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="cat-admin-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e-admin-end" edge="1" parent="1" source="cat-admin-err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-admin-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cat-e-admin-yes" edge="1" parent="1" source="cat-admin-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="cat-mut-type" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="media-minio" name="9. Procesamiento de imágenes (MinIO)">
+        <mxGraphModel dx="1050" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1600" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="m-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="710" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-op" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=14;" value="¿Operación en&lt;br&gt;módulo Media?" vertex="1">
+                    <mxGeometry height="110" width="165" x="717.5" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-upload" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Subir archivo(s) multipart&lt;br&gt;&lt;b&gt;POST /images&lt;/b&gt; (campo &lt;b&gt;file&lt;/b&gt; o &lt;b&gt;files&lt;/b&gt;)" vertex="1">
+                    <mxGeometry height="80" width="290" x="150" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-mime-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Archivo no vacío y&lt;br&gt;MIME válido?&lt;br&gt;(JPEG/PNG/GIF/WEBP)" vertex="1">
+                    <mxGeometry height="120" width="185" x="202.5" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-mime-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;Formato de imagen no permitido" vertex="1">
+                    <mxGeometry height="75" width="260" x="450" y="442.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-thumb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Procesar en memoria con &lt;b&gt;Thumbnailator&lt;/b&gt;:&lt;br&gt;• Original (&lt;b&gt;_orig&lt;/b&gt;)&lt;br&gt;• Mediana (&lt;b&gt;_med&lt;/b&gt;)&lt;br&gt;• Miniatura (&lt;b&gt;_thumb&lt;/b&gt;)" vertex="1">
+                    <mxGeometry height="100" width="310" x="140" y="595" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-minio-put" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Subir las 3 variantes al bucket MinIO&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;(Fuera de transacción SQL para no bloquear conexiones)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="80" width="330" x="130" y="745" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-db-save" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Se guardó registro&lt;br&gt;en PostgreSQL?" vertex="1">
+                    <mxGeometry height="110" width="170" x="210" y="875" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-rollback" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="Compensación automática:&lt;br&gt;Eliminar &lt;b&gt;_orig, _med y _thumb&lt;/b&gt; de MinIO&lt;br&gt;y devolver HTTP 500 DATABASE_ERROR" vertex="1">
+                    <mxGeometry height="90" width="290" x="450" y="885" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-upload-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 201 · ImageUploadResponse&lt;br&gt;&lt;b&gt;{ &quot;idImages&quot;: [&quot;uuid...&quot;] }&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="300" x="145" y="1040" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-render" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Renderizar archivo de imagen (Público)&lt;br&gt;&lt;b&gt;GET /images/file/{filename}&lt;/b&gt; o &lt;b&gt;/file/{filename}&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="85" width="320" x="640" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-render-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;spacing=10;" value="Descargar bytes desde MinIO y responder&lt;br&gt;&lt;b&gt;HTTP 200 (image/*)&lt;/b&gt;&lt;br&gt;Header: &lt;b&gt;Cache-Control: public, max-age=86400&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="320" x="640" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-delete" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="Eliminar imagen&lt;br&gt;&lt;b&gt;DELETE /images/{id}&lt;/b&gt;&lt;br&gt;1. Borrar _orig, _med y _thumb en MinIO&lt;br&gt;2. Borrar metadatos en PostgreSQL" vertex="1">
+                    <mxGeometry height="100" width="300" x="1120" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-delete-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 204 No Content" vertex="1">
+                    <mxGeometry height="70" width="240" x="1150" y="445" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="160" x="720" y="1180" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e1" edge="1" parent="1" source="m-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-op">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e2" edge="1" parent="1" source="m-op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-upload" value="Subir (POST)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e3" edge="1" parent="1" source="m-upload" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-mime-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e4" edge="1" parent="1" source="m-mime-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="m-mime-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e5" edge="1" parent="1" source="m-mime-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-thumb" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e6" edge="1" parent="1" source="m-thumb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-minio-put">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e7" edge="1" parent="1" source="m-minio-put" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-db-save">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e8" edge="1" parent="1" source="m-db-save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="m-rollback" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e9" edge="1" parent="1" source="m-db-save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-upload-ok" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e10" edge="1" parent="1" source="m-upload-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e11" edge="1" parent="1" source="m-op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-render" value="Renderizar (GET)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e12" edge="1" parent="1" source="m-render" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-render-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e13" edge="1" parent="1" source="m-render-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e14" edge="1" parent="1" source="m-op" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-delete" value="Eliminar (DELETE)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e15" edge="1" parent="1" source="m-delete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-delete-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-e16" edge="1" parent="1" source="m-delete-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="m-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="asociar-imagenes-proyecto" name="10. Asociar imágenes al proyecto">
+        <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1700" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="pi-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="735" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-origin" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿En qué momento se&lt;br&gt;asocia la imagen?" vertex="1">
+                    <mxGeometry height="115" width="180" x="735" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi- HasImageCheck" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿La imagen ya existe&lt;br&gt;en MinIO / BD&lt;br&gt;(imageId)?" vertex="1">
+                    <mxGeometry height="120" width="180" x="735" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-upload-first" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="1. Subir archivo primero a MinIO&lt;br&gt;&lt;b&gt;POST /images (multipart/form-data)&lt;/b&gt;&lt;br&gt;Devuelve &lt;b&gt;{ &quot;idImages&quot;: [&quot;uuid&quot;] }&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="85" width="310" x="260" y="307.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-way-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;Vía A: Al crear proyecto&lt;/b&gt;&lt;br&gt;POST /projects (campo &lt;b&gt;images: [uuid]&lt;/b&gt;)&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Se insertan automáticamente con:&lt;br&gt;type = &lt;b&gt;INITIAL&lt;/b&gt; · visibility = &lt;b&gt;PRIVATE&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="100" width="310" x="120" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-way-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;Vía B: Al avanzar estado&lt;/b&gt;&lt;br&gt;POST /projects/status (campo &lt;b&gt;imagesIds: [uuid]&lt;/b&gt;)&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Se insertan automáticamente con:&lt;br&gt;type = &lt;b&gt;PROGRESS&lt;/b&gt; o &lt;b&gt;FINAL&lt;/b&gt; · visibility = &lt;b&gt;PRIVATE&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="100" width="330" x="660" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-way-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;Vía C: Asociación directa o cambio de visibilidad&lt;/b&gt;&lt;br&gt;&lt;b&gt;POST /projects/images/create&lt;/b&gt; (Rol EMPLOYEE)&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;{ projectId, imageId, type, visibility }&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="100" width="360" x="1140" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-type-vis" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;spacing=10;align=left;" value="&lt;b&gt;Parámetros de clasificación (ProjectImageRequest):&lt;/b&gt;&lt;br&gt;• &lt;b&gt;type (ImageType):&lt;/b&gt; INITIAL | PROGRESS | FINAL | PORTAFOLIO | GARANTY (default: INITIAL)&lt;br&gt;• &lt;b&gt;visibility (ImageVisibility):&lt;/b&gt;&lt;br&gt;   - &lt;b&gt;PRIVATE:&lt;/b&gt; Solo visible para empleados en /admin (default)&lt;br&gt;   - &lt;b&gt;CLIENT:&lt;/b&gt; Visible para el cliente en su portal de seguimiento y para empleados&lt;br&gt;   - &lt;b&gt;PUBLIC:&lt;/b&gt; Visible en el Portafolio Público (/public/project/{id}), portal del cliente y empleados" vertex="1">
+                    <mxGeometry height="140" width="660" x="980" y="630" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-upsert" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=10;" value="Ejecutar UPSERT en tabla &lt;b&gt;project_images&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;INSERT INTO project_images (project_id, image_id, type, visibility)&lt;br&gt;ON CONFLICT (project_id, image_id) DO UPDATE SET type = EXCLUDED.type, visibility = EXCLUDED.visibility&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="95" width="540" x="555" y="830" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-need-expose" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Se requiere publicar al&lt;br&gt;Cliente o al Portafolio&lt;br&gt;una foto PRIVATE?" vertex="1">
+                    <mxGeometry height="125" width="195" x="727.5" y="975" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 204 No Content · Imagen vinculada al proyecto&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;Disponible en &lt;b&gt;GET /projects/images/{projectId}?type=...&lt;/b&gt;&lt;br&gt;(y en &lt;b&gt;GET /public/project/{id}&lt;/b&gt; si su visibilidad es PUBLIC)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="95" width="420" x="615" y="1160" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="160" x="745" y="1310" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e1" edge="1" parent="1" source="pi-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-origin">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e2" edge="1" parent="1" source="pi-origin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi- HasImageCheck">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e3" edge="1" parent="1" source="pi- HasImageCheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-upload-first" value="No (Subir primero)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e4" edge="1" parent="1" source="pi-upload-first" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e4b" edge="1" parent="1" source="pi-upload-first" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e4c" edge="1" parent="1" source="pi-upload-first" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e5a" edge="1" parent="1" source="pi- HasImageCheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-1" value="Sí (Alta proyecto)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e5b" edge="1" parent="1" source="pi- HasImageCheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-2" value="Sí (Avance estatus)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e5c" edge="1" parent="1" source="pi- HasImageCheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-way-3" value="Sí (Directo / Visibilidad)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e6" edge="1" parent="1" source="pi-way-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-type-vis">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e7a" edge="1" parent="1" source="pi-way-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-upsert">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e7b" edge="1" parent="1" source="pi-way-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-upsert">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e7c" edge="1" parent="1" source="pi-type-vis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-upsert">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e8" edge="1" parent="1" source="pi-upsert" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-need-expose">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e9-loop" edge="1" parent="1" source="pi-need-expose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673a6;dashed=1;" target="pi-way-3" value="Sí (Cambiar a CLIENT o PUBLIC)">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1660" y="1038"/>
+                            <mxPoint x="1660" y="530"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pi-e10" edge="1" parent="1" source="pi-need-expose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-ok" value="No (Listo)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pi-e11" edge="1" parent="1" source="pi-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="pi-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="recuperar-password" name="11. Recuperar contraseña (OTP)">
+        <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1650" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="rp-start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="INICIO" vertex="1">
+                    <mxGeometry height="55" width="180" x="735" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-step-choice" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Paso de&lt;br&gt;recuperación?" vertex="1">
+                    <mxGeometry height="110" width="170" x="740" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-req-otp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;Paso 1: Solicitar código OTP&lt;/b&gt;&lt;br&gt;&lt;b&gt;POST /auth/forgot-password&lt;/b&gt; (Público)&lt;br&gt;{ &quot;username&quot;: &quot;correo@dominio.com o teléfono&quot; }" vertex="1">
+                    <mxGeometry height="90" width="330" x="220" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-user-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Existe usuario y&lt;br&gt;enabled = true?" vertex="1">
+                    <mxGeometry height="115" width="175" x="297.5" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-user-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;No existe cuenta activa o aún está&lt;br&gt;pendiente de activación" vertex="1">
+                    <mxGeometry height="85" width="270" x="10" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-gen-otp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="1. Invalidar tokens previos activos del usuario&lt;br&gt;2. Generar &lt;b&gt;código OTP de 6 dígitos&lt;/b&gt; (SecureRandom)&lt;br&gt;3. Hashear código con &lt;b&gt;BCrypt&lt;/b&gt; y guardar en&lt;br&gt;&lt;b&gt;password_reset_tokens&lt;/b&gt; (&lt;b&gt;expires_at = +15 min&lt;/b&gt;, attempts = 0)" vertex="1">
+                    <mxGeometry height="105" width="380" x="195" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-otp-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;spacing=10;" value="HTTP 200 · ForgotPasswordResponse&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;{ message, expiresInMinutes: 15, resetCode }&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="85" width="340" x="215" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-reset-req" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="&lt;b&gt;Paso 2: Confirmar OTP y nueva contraseña&lt;/b&gt;&lt;br&gt;&lt;b&gt;POST /auth/reset-password&lt;/b&gt; (Público)&lt;br&gt;{ &quot;username&quot;, &quot;code&quot;: &quot;6 dígitos&quot;, &quot;newPassword&quot; }" vertex="1">
+                    <mxGeometry height="90" width="350" x="1080" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-token-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿Token vigente&lt;br&gt;(used = false y&lt;br&gt;expires_at &gt; NOW)?" vertex="1">
+                    <mxGeometry height="125" width="185" x="1162.5" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-token-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · DataValidationException&lt;br&gt;No hay código vigente o ya expiró" vertex="1">
+                    <mxGeometry height="80" width="260" x="1380" y="442.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-attempts-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿attempts &lt; 3?" vertex="1">
+                    <mxGeometry height="105" width="165" x="1172.5" y="595" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-attempts-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="HTTP 400 · Máximo de 3 intentos superado&lt;br&gt;Marca token como &lt;b&gt;used = true&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="80" width="275" x="1370" y="607.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-hash-check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" value="¿BCrypt coincide&lt;br&gt;con code?" vertex="1">
+                    <mxGeometry height="110" width="175" x="1167.5" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-hash-err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=10;" value="Incrementa &lt;b&gt;attempts + 1&lt;/b&gt; (sin rollback)&lt;br&gt;HTTP 400 · Código de verificación incorrecto" vertex="1">
+                    <mxGeometry height="85" width="285" x="1365" y="762.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-update-pwd" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;spacing=10;" value="1. Actualizar &lt;b&gt;users.password&lt;/b&gt; (BCrypt)&lt;br&gt;2. Marcar token &lt;b&gt;used = true&lt;/b&gt; e invalidar previos" vertex="1">
+                    <mxGeometry height="85" width="340" x="1085" y="920" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-reset-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;spacing=10;" value="HTTP 200 · ResetPasswordResponse&lt;br&gt;&lt;font style=&quot;font-weight:normal;font-size:12px&quot;&gt;Contraseña actualizada · Listo para /auth/login&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="85" width="340" x="1085" y="1060" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-end" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="FIN" vertex="1">
+                    <mxGeometry height="55" width="160" x="745" y="1210" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e1" edge="1" parent="1" source="rp-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-step-choice">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e2" edge="1" parent="1" source="rp-step-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-req-otp" value="1. Solicitar código">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e3" edge="1" parent="1" source="rp-req-otp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-user-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e4" edge="1" parent="1" source="rp-user-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rp-user-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e5" edge="1" parent="1" source="rp-user-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-gen-otp" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e6" edge="1" parent="1" source="rp-gen-otp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-otp-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e7" edge="1" parent="1" source="rp-otp-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#9673a6;dashed=1;" target="rp-reset-req" value="Usuario ingresa OTP">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="780" y="792"/>
+                            <mxPoint x="780" y="325"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="rp-e8" edge="1" parent="1" source="rp-step-choice" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-reset-req" value="2. Restablecer contraseña">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e9" edge="1" parent="1" source="rp-reset-req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-token-check">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e10" edge="1" parent="1" source="rp-token-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rp-token-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e11" edge="1" parent="1" source="rp-token-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-attempts-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e12" edge="1" parent="1" source="rp-attempts-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rp-attempts-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e13" edge="1" parent="1" source="rp-attempts-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-hash-check" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e14" edge="1" parent="1" source="rp-hash-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#b85450;" target="rp-hash-err" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e15" edge="1" parent="1" source="rp-hash-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-update-pwd" value="Sí">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e16" edge="1" parent="1" source="rp-update-pwd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-reset-ok">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e17" edge="1" parent="1" source="rp-reset-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rp-e18" edge="1" parent="1" source="rp-otp-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;" target="rp-end">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

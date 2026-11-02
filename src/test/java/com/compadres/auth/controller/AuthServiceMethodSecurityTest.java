@@ -14,6 +14,7 @@ import com.compadres.auth.dto.RegisterRequest;
 import com.compadres.auth.repository.AuthUserRepository;
 import com.compadres.auth.service.AuthService;
 import com.compadres.shared.exception.GlobalExceptionHandler;
+import com.compadres.shared.mail.MailService;
 import com.compadres.shared.security.JwtAuthenticationFilter;
 import com.compadres.shared.security.JwtService;
 import com.compadres.shared.security.SecurityConfig;
@@ -52,6 +53,12 @@ class AuthServiceMethodSecurityTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @MockitoBean
+    private MailService mailService;
+
+    @MockitoBean
+    private com.compadres.shared.ratelimit.RateLimiterService rateLimiterService;
 
     @MockitoBean
     private UserDetailsService userDetailsService;

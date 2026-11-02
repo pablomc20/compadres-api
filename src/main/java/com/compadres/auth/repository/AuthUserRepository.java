@@ -175,9 +175,9 @@ public class AuthUserRepository {
     }
 
     /**
-     * Completa el auto-registro de una cuenta pendiente: guarda la contraseña elegida por el
-     * usuario y sus datos, pero <strong>no habilita la cuenta</strong>. La activación la realiza
-     * el personal ({@code POST /auth/register}) o, en el futuro, la verificación por OTP.
+     * Completa el auto-registro de una cuenta cliente pre-registrada: guarda la contraseña elegida por el
+     * usuario, actualiza sus datos y <strong>activa la cuenta</strong> ({@code enabled = TRUE}) para que
+     * pueda iniciar sesión de inmediato.
      */
     public UserPrincipal completePendingRegistration(
             UUID userId,
@@ -190,6 +190,7 @@ public class AuthUserRepository {
                 UPDATE users
                 SET email = COALESCE(:email, email),
                     password = :password,
+                    enabled = TRUE,
                     updated_at = NOW()
                 WHERE user_id = :userId
                 """;
@@ -229,8 +230,19 @@ public class AuthUserRepository {
             String codeHash,
             OffsetDateTime expiresAt,
             boolean used,
-            int attempts
+            int attempts,
+            OffsetDateTime createdAt
     ) {
+        public PasswordResetTokenRecord(
+                UUID tokenId,
+                UUID userId,
+                String codeHash,
+                OffsetDateTime expiresAt,
+                boolean used,
+                int attempts
+        ) {
+            this(tokenId, userId, codeHash, expiresAt, used, attempts, OffsetDateTime.now());
+        }
     }
 
     public void invalidateActivePasswordResetTokens(UUID userId) {
@@ -261,7 +273,7 @@ public class AuthUserRepository {
 
     public Optional<PasswordResetTokenRecord> findActivePasswordResetToken(UUID userId) {
         String sql = """
-                SELECT token_id, user_id, code_hash, expires_at, used, attempts
+                SELECT token_id, user_id, code_hash, expires_at, used, attempts, created_at
                 FROM password_reset_tokens
                 WHERE user_id = :userId
                   AND used = FALSE
@@ -277,7 +289,8 @@ public class AuthUserRepository {
                         rs.getString("code_hash"),
                         rs.getObject("expires_at", OffsetDateTime.class),
                         rs.getBoolean("used"),
-                        rs.getInt("attempts")))
+                        rs.getInt("attempts"),
+                        rs.getObject("created_at", OffsetDateTime.class)))
                 .optional();
     }
 

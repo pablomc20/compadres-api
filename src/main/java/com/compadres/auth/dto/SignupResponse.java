@@ -3,9 +3,8 @@ package com.compadres.auth.dto;
 /**
  * Respuesta del auto-registro público ({@code POST /auth/signup}).
  * <p>
- * No incluye token a propósito: la cuenta queda pendiente de activación, así que el usuario
- * todavía no puede autenticarse. La activación la realiza el personal o, en el futuro, la
- * verificación del correo por OTP.
+ * La cuenta queda activa ({@code active = true}) para permitir iniciar sesión de inmediato en {@code /login}.
+ * No incluye token JWT directo en esta respuesta para que el usuario complete su primer inicio de sesión formal.
  */
 public record SignupResponse(
         String id,

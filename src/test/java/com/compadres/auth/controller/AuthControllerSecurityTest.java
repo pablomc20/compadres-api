@@ -214,10 +214,9 @@ class AuthControllerSecurityTest {
                 "CLIENT",
                 "nuevo@example.com",
                 "5512345678",
+                true,
                 false,
-                false,
-                "Tu registro se realizó correctamente. La cuenta quedó pendiente de activación "
-                        + "y aún no puede iniciar sesión.");
+                "Tu registro se realizó correctamente. Tu cuenta está activa y ya puedes iniciar sesión.");
 
         when(authService.signup(any(RegisterRequest.class))).thenReturn(signupResponse);
 
@@ -226,9 +225,9 @@ class AuthControllerSecurityTest {
                         .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("CLIENT"))
-                .andExpect(jsonPath("$.active").value(false))
+                .andExpect(jsonPath("$.active").value(true))
                 .andExpect(jsonPath("$.token").doesNotExist())
-                .andExpect(jsonPath("$.message").exists());
+                .andExpect(jsonPath("$.message").value("Tu registro se realizó correctamente. Tu cuenta está activa y ya puedes iniciar sesión."));
     }
 
     @Test
@@ -256,7 +255,7 @@ class AuthControllerSecurityTest {
     @DisplayName("POST /auth/forgot-password y /auth/reset-password son públicos y no requieren token")
     void shouldAllowPasswordRecoveryEndpointsWithoutToken() throws Exception {
         ForgotPasswordRequest forgotRequest = new ForgotPasswordRequest("cliente@example.com");
-        when(authService.forgotPassword(any(ForgotPasswordRequest.class)))
+        when(authService.forgotPassword(any(ForgotPasswordRequest.class), any()))
                 .thenReturn(new ForgotPasswordResponse("Código enviado", 15));
 
         mockMvc.perform(post("/auth/forgot-password")
@@ -274,6 +273,25 @@ class AuthControllerSecurityTest {
                         .content(objectMapper.writeValueAsString(resetRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Contraseña actualizada"));
+    }
+
+    @Test
+    @DisplayName("POST /auth/forgot-password retorna 429 Too Many Requests cuando se viola el rate limit o cooldown")
+    void shouldReturn429WhenRateLimitExceeded() throws Exception {
+        ForgotPasswordRequest forgotRequest = new ForgotPasswordRequest("cliente@example.com");
+        when(authService.forgotPassword(any(ForgotPasswordRequest.class), any()))
+                .thenThrow(new com.compadres.shared.exception.RateLimitExceededException(
+                        "Has solicitado un código recientemente. Por favor espera 45 segundos antes de solicitar otro código.", 45));
+
+        mockMvc.perform(post("/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(forgotRequest)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.error").value("RATE_LIMIT_EXCEEDED"))
+                .andExpect(jsonPath("$.description").value(
+                        "Has solicitado un código recientemente. Por favor espera 45 segundos antes de solicitar otro código."))
+                .andExpect(jsonPath("$.retryAfterSeconds").value(45));
     }
 
     private UserPrincipal employeePrincipal() {

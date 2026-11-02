@@ -27,7 +27,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BaseCustomException.class)
     public ProblemDetail handleBaseCustomException(BaseCustomException ex) {
         log.warn("Excepción de negocio [{}]: {}", ex.getError(), ex.getDescription());
-        return buildProblemDetail(ex.getStatus(), ex.getError(), ex.getDescription());
+        ProblemDetail problem = buildProblemDetail(ex.getStatus(), ex.getError(), ex.getDescription());
+        if (ex instanceof RateLimitExceededException rateLimitEx && rateLimitEx.getRetryAfterSeconds() > 0) {
+            problem.setProperty("retryAfterSeconds", rateLimitEx.getRetryAfterSeconds());
+        }
+        return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
