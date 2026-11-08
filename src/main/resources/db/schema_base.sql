@@ -205,6 +205,7 @@ CREATE TABLE projects (
     size VARCHAR(80),
     style VARCHAR(80),
     status project_status NOT NULL DEFAULT 'NOT_APPLIED',
+    visible_in_portfolio BOOLEAN NOT NULL DEFAULT FALSE,
     additionals VARCHAR(255),
     start_date DATE,
     estimated_completion_date DATE,

@@ -18,6 +18,7 @@ import com.compadres.projects.dto.GalleryImagePayload;
 import com.compadres.projects.dto.PaymentPayload;
 import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectPayload;
+import com.compadres.projects.dto.ProjectPortfolioVisibilityResponse;
 import com.compadres.projects.dto.PublicProjectResponse;
 import com.compadres.projects.dto.UserPayload;
 import com.compadres.projects.model.ProjectOwner;
@@ -63,6 +64,8 @@ public class ProjectRepository {
                 ), '[]'::json)::text AS gallery
             FROM projects p
             INNER JOIN categories ca ON ca.category_id = p.category_id
+            WHERE p.status = 'DELIVERED'::project_status
+                AND p.visible_in_portfolio = TRUE
             """;
 
     private final JdbcClient jdbcClient;
@@ -349,7 +352,7 @@ public class ProjectRepository {
      * Detalle público de un proyecto: sin contrato, sin pagos y sin datos de los usuarios.
      */
     public Optional<PublicProjectResponse> findPublicProject(UUID projectId) {
-        String sql = PUBLIC_PROJECT_SELECT + " WHERE p.project_id = :projectId";
+        String sql = PUBLIC_PROJECT_SELECT + " AND p.project_id = :projectId";
 
         return jdbcClient.sql(sql)
                 .param("projectId", projectId)
@@ -395,8 +398,35 @@ public class ProjectRepository {
     }
 
     public long countPublicProjects() {
-        String sql = "SELECT COUNT(*) FROM projects p INNER JOIN categories ca ON ca.category_id = p.category_id";
+        String sql = """
+                SELECT COUNT(*)
+                FROM projects p
+                INNER JOIN categories ca ON ca.category_id = p.category_id
+                WHERE p.status = 'DELIVERED'::project_status
+                    AND p.visible_in_portfolio = TRUE
+                """;
         return Optional.ofNullable(jdbcClient.sql(sql).query(Long.class).single()).orElse(0L);
+    }
+
+    public Optional<ProjectPortfolioVisibilityResponse> updatePortfolioVisibility(
+            UUID projectId,
+            boolean visibleInPortfolio) {
+        String sql = """
+                UPDATE projects
+                SET visible_in_portfolio = :visibleInPortfolio,
+                    updated_at = NOW()
+                WHERE project_id = :projectId
+                RETURNING project_id, status, visible_in_portfolio
+                """;
+
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .param("visibleInPortfolio", visibleInPortfolio)
+                .query((rs, rowNum) -> new ProjectPortfolioVisibilityResponse(
+                        rs.getObject("project_id", UUID.class),
+                        rs.getString("status"),
+                        rs.getBoolean("visible_in_portfolio")))
+                .optional();
     }
 
     public UUID attachProjectImage(UUID projectId, UUID imageId, String type, String visibility) {

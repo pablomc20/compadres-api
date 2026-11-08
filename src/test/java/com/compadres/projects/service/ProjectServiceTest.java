@@ -113,7 +113,7 @@ class ProjectServiceTest {
         assertThatCode(() -> projectService.changeStatus(request))
                 .doesNotThrowAnyException();
 
-        verify(projectRepository).addProjectImages(projectId, List.of(imageId), "FINAL", "PRIVATE");
+        verify(projectRepository).addProjectImages(projectId, List.of(imageId), "FINAL", "CLIENT");
         verify(projectStatusRepository).updateStatus(projectId, "DELIVERED", true);
         verify(projectStatusRepository).createStatusLog(projectId, "DELIVERED", userId);
         verify(mailService).sendProjectStatusNotification(eq("juan@correo.com"), eq("Juan Pérez"), eq("Mesa Comedor"), eq("Entregado"), anyString());
@@ -155,7 +155,7 @@ class ProjectServiceTest {
         assertThatCode(() -> projectService.changeStatus(request))
                 .doesNotThrowAnyException();
 
-        verify(projectRepository).addProjectImages(projectId, List.of(imageId), "PROGRESS", "PRIVATE");
+        verify(projectRepository).addProjectImages(projectId, List.of(imageId), "PROGRESS", "CLIENT");
         verify(projectStatusRepository).updateStatus(projectId, "FINISHED", false);
         verify(mailService).sendProjectStatusNotification(eq("carlos@correo.com"), eq("Carlos López"), eq("Cocina Integral"), eq("Listo para entrega"), anyString());
     }

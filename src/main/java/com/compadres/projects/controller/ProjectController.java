@@ -8,6 +8,8 @@ import com.compadres.projects.dto.CreateProjectRequest;
 import com.compadres.projects.dto.CreateProjectResponse;
 import com.compadres.projects.dto.DetailsClientResponse;
 import com.compadres.projects.dto.ProjectDetailsResponse;
+import com.compadres.projects.dto.ProjectPortfolioVisibilityRequest;
+import com.compadres.projects.dto.ProjectPortfolioVisibilityResponse;
 import com.compadres.projects.dto.ProjectStatusResponse;
 import com.compadres.projects.service.ProjectService;
 import jakarta.validation.Valid;
@@ -17,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +51,13 @@ public class ProjectController {
     public ResponseEntity<Void> changeStatus(@Valid @RequestBody ChangeStatusProjectRequest request) {
         projectService.changeStatus(request);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{projectId}/portfolio-visibility")
+    public ResponseEntity<ProjectPortfolioVisibilityResponse> updatePortfolioVisibility(
+            @PathVariable UUID projectId,
+            @Valid @RequestBody ProjectPortfolioVisibilityRequest request) {
+        return ResponseEntity.ok(projectService.updatePortfolioVisibility(projectId, request));
     }
 
     @GetMapping("/{employeeId}/details-client")

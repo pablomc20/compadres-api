@@ -15,6 +15,8 @@ import com.compadres.projects.dto.ProjectDetailsResponse;
 import com.compadres.projects.dto.ProjectImageRequest;
 import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectPayload;
+import com.compadres.projects.dto.ProjectPortfolioVisibilityRequest;
+import com.compadres.projects.dto.ProjectPortfolioVisibilityResponse;
 import com.compadres.projects.dto.ProjectStatusInfo;
 import com.compadres.projects.dto.ProjectStatusResponse;
 import com.compadres.projects.dto.ProjectUserResponse;
@@ -162,7 +164,9 @@ public class ProjectService {
                         "Se requieren identificadores de imagen (" + currentStatus.getRequiredImageType() + ") para avanzar del estado " + currentStatus.getValue()
                 );
             }
-            projectRepository.addProjectImages(request.projectId(), request.imagesIds(), currentStatus.getRequiredImageType(), "PRIVATE");
+            // La evidencia de avance debe ser visible para el cliente participante,
+            // pero no formar parte del portafolio público.
+            projectRepository.addProjectImages(request.projectId(), request.imagesIds(), currentStatus.getRequiredImageType(), "CLIENT");
         }
 
         String nextStatus = currentStatus.getNextStatus();
@@ -247,6 +251,19 @@ public class ProjectService {
         List<PublicProjectResponse> content = projectRepository.getPublicProjects(size, offset);
         int totalPages = size > 0 ? (int) Math.ceil((double) total / size) : 0;
         return new PublicProjectPageResponse(content, page, size, total, totalPages);
+    }
+
+    /**
+     * El personal decide si un proyecto puede aparecer en el portafolio público.
+     * El filtro público también exige que el proyecto esté en estado DELIVERED.
+     */
+    @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public ProjectPortfolioVisibilityResponse updatePortfolioVisibility(
+            UUID projectId,
+            ProjectPortfolioVisibilityRequest request) {
+        return projectRepository.updatePortfolioVisibility(projectId, request.visibleInPortfolio())
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
     }
 
     /**
