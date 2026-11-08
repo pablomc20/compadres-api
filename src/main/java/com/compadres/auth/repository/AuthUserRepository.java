@@ -331,6 +331,116 @@ public class AuthUserRepository {
                 .update();
     }
 
+    // =========================================================================
+    // VERIFICACIÓN DE CORREO / ACTIVACIÓN DE CUENTA (EMAIL VERIFICATION TOKENS)
+    // =========================================================================
+    public record EmailVerificationTokenRecord(
+            UUID tokenId,
+            UUID userId,
+            String codeHash,
+            OffsetDateTime expiresAt,
+            boolean used,
+            int attempts,
+            OffsetDateTime createdAt
+    ) {
+        public EmailVerificationTokenRecord(
+                UUID tokenId,
+                UUID userId,
+                String codeHash,
+                OffsetDateTime expiresAt,
+                boolean used,
+                int attempts
+        ) {
+            this(tokenId, userId, codeHash, expiresAt, used, attempts, OffsetDateTime.now());
+        }
+    }
+
+    public void invalidateActiveEmailVerificationTokens(UUID userId) {
+        String sql = """
+                UPDATE email_verification_tokens
+                SET used = TRUE
+                WHERE user_id = :userId
+                  AND used = FALSE
+                """;
+        jdbcClient.sql(sql)
+                .param("userId", userId)
+                .update();
+    }
+
+    public UUID createEmailVerificationToken(UUID userId, String codeHash, OffsetDateTime expiresAt) {
+        String sql = """
+                INSERT INTO email_verification_tokens (user_id, code_hash, expires_at)
+                VALUES (:userId, :codeHash, :expiresAt)
+                RETURNING token_id
+                """;
+        return jdbcClient.sql(sql)
+                .param("userId", userId)
+                .param("codeHash", codeHash)
+                .param("expiresAt", expiresAt)
+                .query(UUID.class)
+                .single();
+    }
+
+    public Optional<EmailVerificationTokenRecord> findActiveEmailVerificationToken(UUID userId) {
+        String sql = """
+                SELECT token_id, user_id, code_hash, expires_at, used, attempts, created_at
+                FROM email_verification_tokens
+                WHERE user_id = :userId
+                  AND used = FALSE
+                  AND expires_at > NOW()
+                ORDER BY created_at DESC
+                LIMIT 1
+                """;
+        return jdbcClient.sql(sql)
+                .param("userId", userId)
+                .query((rs, rowNum) -> new EmailVerificationTokenRecord(
+                        rs.getObject("token_id", UUID.class),
+                        rs.getObject("user_id", UUID.class),
+                        rs.getString("code_hash"),
+                        rs.getObject("expires_at", OffsetDateTime.class),
+                        rs.getBoolean("used"),
+                        rs.getInt("attempts"),
+                        rs.getObject("created_at", OffsetDateTime.class)))
+                .optional();
+    }
+
+    public void incrementEmailVerificationTokenAttempts(UUID tokenId, boolean markUsed) {
+        String sql = """
+                UPDATE email_verification_tokens
+                SET attempts = attempts + 1,
+                    used = CASE WHEN :markUsed THEN TRUE ELSE used END
+                WHERE token_id = :tokenId
+                """;
+        jdbcClient.sql(sql)
+                .param("tokenId", tokenId)
+                .param("markUsed", markUsed)
+                .update();
+    }
+
+    public void markEmailVerificationTokenAsUsed(UUID tokenId) {
+        String sql = """
+                UPDATE email_verification_tokens
+                SET used = TRUE
+                WHERE token_id = :tokenId
+                """;
+        jdbcClient.sql(sql)
+                .param("tokenId", tokenId)
+                .update();
+    }
+
+    public void markEmailAsVerified(UUID userId) {
+        String sql = """
+                UPDATE users
+                SET email_verified = TRUE,
+                    enabled = TRUE,
+                    updated_at = NOW()
+                WHERE user_id = :userId
+                """;
+        jdbcClient.sql(sql)
+                .param("userId", userId)
+                .update();
+    }
+
     private UserPrincipal mapUserPrincipal(ResultSet rs, int rowNum) throws SQLException {
         return new UserPrincipal(
                 rs.getObject("user_id", UUID.class),

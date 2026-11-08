@@ -59,6 +59,9 @@ class AuthControllerSecurityTest {
     @MockitoBean
     private org.springframework.cache.CacheManager cacheManager;
 
+    @MockitoBean
+    private com.compadres.auth.service.AccountActivationService accountActivationService;
+
     @Test
     @DisplayName("POST /auth/login debe ser público y no requerir token")
     void shouldAllowLoginWithoutToken() throws Exception {
@@ -292,6 +295,36 @@ class AuthControllerSecurityTest {
                 .andExpect(jsonPath("$.description").value(
                         "Has solicitado un código recientemente. Por favor espera 45 segundos antes de solicitar otro código."))
                 .andExpect(jsonPath("$.retryAfterSeconds").value(45));
+    }
+
+    @Test
+    @DisplayName("POST /auth/otp/send debe ser público y no requerir token")
+    void shouldAllowSendOtpWithoutToken() throws Exception {
+        com.compadres.auth.dto.SendOtpRequest request = new com.compadres.auth.dto.SendOtpRequest("cliente@correo.com");
+        when(accountActivationService.sendOtp(any(), any(), any()))
+                .thenReturn(new com.compadres.auth.dto.SendOtpResponse("Código enviado", 15));
+
+        mockMvc.perform(post("/auth/otp/send")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Código enviado"))
+                .andExpect(jsonPath("$.expiresInMinutes").value(15));
+    }
+
+    @Test
+    @DisplayName("POST /auth/otp/verify debe ser público y validar OTP sin token")
+    void shouldAllowVerifyOtpWithoutToken() throws Exception {
+        com.compadres.auth.dto.VerifyOtpRequest request = new com.compadres.auth.dto.VerifyOtpRequest("cliente@correo.com", "123456");
+        when(accountActivationService.verifyOtp(any(), any()))
+                .thenReturn(new com.compadres.auth.dto.VerifyOtpResponse("Correo verificado", true));
+
+        mockMvc.perform(post("/auth/otp/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Correo verificado"))
+                .andExpect(jsonPath("$.emailVerified").value(true));
     }
 
     private UserPrincipal employeePrincipal() {

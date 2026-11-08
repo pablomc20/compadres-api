@@ -15,6 +15,7 @@ import com.compadres.projects.dto.ProjectDetailsResponse;
 import com.compadres.projects.dto.ProjectImageRequest;
 import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectPayload;
+import com.compadres.projects.dto.ProjectStatusInfo;
 import com.compadres.projects.dto.ProjectStatusResponse;
 import com.compadres.projects.dto.ProjectUserResponse;
 import com.compadres.projects.dto.PublicProjectPageResponse;
@@ -33,6 +34,7 @@ import com.compadres.projects.repository.ProjectUserRepository;
 import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ForbiddenException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.mail.MailService;
 import com.compadres.shared.security.UserAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +51,7 @@ public class ProjectService {
     private final ProjectStatusRepository projectStatusRepository;
     private final ProjectUserRepository projectUserRepository;
     private final UserAccessGuard userAccessGuard;
+    private final MailService mailService;
 
     /**
      * Alta de proyectos: exclusiva del personal, que es quien asigna cliente y empleado.
@@ -142,10 +145,16 @@ public class ProjectService {
     @Transactional
     @PreAuthorize("hasRole('EMPLOYEE')")
     public void changeStatus(ChangeStatusProjectRequest request) {
-        String currentStatusStr = projectStatusRepository.getStatusById(request.projectId())
+        ProjectStatusInfo statusInfo = projectStatusRepository.getStatusInfoById(request.projectId())
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + request.projectId()));
 
-        ProjectStatus currentStatus = ProjectStatus.fromValue(currentStatusStr);
+        ProjectStatus currentStatus = ProjectStatus.fromValue(statusInfo.status());
+
+        if (currentStatus == ProjectStatus.DELIVERED && statusInfo.actualCompletionDate() != null) {
+            throw new DataValidationException(
+                    "No se puede cambiar el estatus de un proyecto ya entregado"
+            );
+        }
 
         if (!currentStatus.getRequiredImageType().isEmpty()) {
             if (request.imagesIds() == null || request.imagesIds().isEmpty()) {
@@ -175,6 +184,29 @@ public class ProjectService {
                 "NEW_STATUS",
                 currentStatus.getStatusMessage()
         );
+
+        final String effectiveNextStatus = nextStatus;
+        boolean hasPhotos = request.imagesIds() != null && !request.imagesIds().isEmpty();
+        boolean isTargetStatus = "FINISHED".equalsIgnoreCase(effectiveNextStatus) || "DELIVERED".equalsIgnoreCase(effectiveNextStatus);
+
+        if (isTargetStatus && hasPhotos) {
+            projectStatusRepository.getClientNotificationDetails(request.projectId())
+                    .ifPresent(clientInfo -> {
+                        if (clientInfo.emailVerified() && clientInfo.clientEmail() != null && !clientInfo.clientEmail().isBlank()) {
+                            String displayStatus = "FINISHED".equalsIgnoreCase(effectiveNextStatus) ? "Listo para entrega" : "Entregado";
+                            mailService.sendProjectStatusNotification(
+                                    clientInfo.clientEmail(),
+                                    clientInfo.clientName(),
+                                    clientInfo.projectTitle(),
+                                    displayStatus,
+                                    currentStatus.getStatusMessage()
+                            );
+                            log.info("Notificación por correo de avance de proyecto enviada a {}", clientInfo.clientEmail());
+                        } else {
+                            log.info("Se omite el envío de correo para el cliente {} porque su correo no está verificado", clientInfo.clientId());
+                        }
+                    });
+        }
 
         log.info("Estatus de proyecto {} actualizado de {} a {}", request.projectId(), currentStatus.getValue(), nextStatus);
     }

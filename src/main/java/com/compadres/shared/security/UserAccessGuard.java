@@ -1,5 +1,6 @@
 package com.compadres.shared.security;
 
+import java.util.Collection;
 import java.util.UUID;
 
 import com.compadres.shared.exception.ForbiddenException;
@@ -39,6 +40,18 @@ public class UserAccessGuard {
      */
     public void requireEmployeeOrOwner(UUID userId, String errorMessage) {
         if (isEmployee() || isOwner(userId)) {
+            return;
+        }
+        throw new ForbiddenException(errorMessage);
+    }
+
+    /**
+     * Exige que quien llama sea personal o uno de los participantes del proyecto.
+     * Se usa para proteger recursos derivados del proyecto, como contratos y pagos.
+     */
+    public void requireEmployeeOrParticipant(Collection<UUID> participantIds, String errorMessage) {
+        UserPrincipal principal = currentPrincipal();
+        if (principal != null && (principal.isEmployee() || participantIds.contains(principal.userId()))) {
             return;
         }
         throw new ForbiddenException(errorMessage);

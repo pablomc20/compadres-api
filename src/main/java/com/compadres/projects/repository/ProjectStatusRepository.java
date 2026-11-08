@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.compadres.projects.dto.ProjectStatusInfo;
 import com.compadres.projects.dto.StatusPayload;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -23,6 +24,17 @@ public class ProjectStatusRepository {
         return jdbcClient.sql(sql)
                 .param("projectId", projectId)
                 .query(String.class)
+                .optional();
+    }
+
+    public Optional<ProjectStatusInfo> getStatusInfoById(UUID projectId) {
+        String sql = "SELECT status, actual_completion_date FROM projects WHERE project_id = :projectId";
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> new ProjectStatusInfo(
+                        rs.getString("status"),
+                        rs.getDate("actual_completion_date") != null ? rs.getDate("actual_completion_date").toLocalDate() : null
+                ))
                 .optional();
     }
 
@@ -104,5 +116,29 @@ public class ProjectStatusRepository {
                 .param("projectId", projectId)
                 .param("userId", userId)
                 .update();
+    }
+
+    public Optional<com.compadres.projects.dto.ProjectClientNotificationInfo> getClientNotificationDetails(UUID projectId) {
+        String sql = """
+                SELECT p.user_client AS client_id,
+                       ud.legal_representative AS client_name,
+                       u.email AS client_email,
+                       u.email_verified AS email_verified,
+                       p.title AS project_title
+                FROM projects p
+                JOIN users u ON p.user_client = u.user_id
+                LEFT JOIN user_details ud ON u.user_id = ud.user_id
+                WHERE p.project_id = :projectId
+                """;
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> new com.compadres.projects.dto.ProjectClientNotificationInfo(
+                        rs.getObject("client_id", UUID.class),
+                        rs.getString("client_name"),
+                        rs.getString("client_email"),
+                        rs.getBoolean("email_verified"),
+                        rs.getString("project_title")
+                ))
+                .optional();
     }
 }

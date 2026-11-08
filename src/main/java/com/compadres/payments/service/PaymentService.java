@@ -11,6 +11,7 @@ import com.compadres.payments.dto.PaymentResponse;
 import com.compadres.payments.repository.PaymentRepository;
 import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.security.UserAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
+    private final UserAccessGuard userAccessGuard;
 
     @Transactional
     @PreAuthorize("hasRole('EMPLOYEE')")
@@ -50,16 +52,28 @@ public class PaymentService {
     }
 
     public PaymentResponse getPaymentById(UUID paymentId) {
-        return paymentRepository.findById(paymentId)
+        PaymentResponse payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el pago con ID: " + paymentId));
+        requireProjectAccess(payment.projectId());
+        return payment;
     }
 
     public List<PaymentResponse> getPaymentsByProjectId(UUID projectId) {
+        requireProjectAccess(projectId);
         return paymentRepository.findByProjectId(projectId);
     }
 
     public List<PaymentResponse> getPaymentsByContractId(UUID contractId) {
+        UUID projectId = paymentRepository.findProjectIdByContractId(contractId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún contrato con ID: " + contractId));
+        requireProjectAccess(projectId);
         return paymentRepository.findByContractId(contractId);
+    }
+
+    private void requireProjectAccess(UUID projectId) {
+        userAccessGuard.requireEmployeeOrParticipant(
+                paymentRepository.findProjectParticipantIds(projectId),
+                "No cuenta con los permisos necesarios para consultar la información financiera de este proyecto.");
     }
 
     @Transactional

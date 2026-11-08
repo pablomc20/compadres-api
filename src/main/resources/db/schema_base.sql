@@ -2,7 +2,8 @@
 -- schema_base.sql
 -- Esquema DDL consolidado y datos semilla base para Compadres API
 -- Integra migraciones: V1 (Init), V2 (Seeds Catálogos), V3 (Seeds Colores),
---                      V4 (Rol ADMIN), V5 (Password Reset Tokens)
+--                      V4 (Rol ADMIN), V5 (Password Reset Tokens),
+--                      V6 (Email Verification Tokens)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -21,6 +22,7 @@ DROP INDEX IF EXISTS idx_projects_estimated_date;
 DROP INDEX IF EXISTS idx_projects_status;
 DROP INDEX IF EXISTS idx_projects_employee;
 DROP INDEX IF EXISTS idx_projects_client;
+DROP INDEX IF EXISTS idx_email_verification_user_active;
 DROP INDEX IF EXISTS idx_password_reset_user_active;
 DROP INDEX IF EXISTS idx_addresses_user_detail;
 DROP INDEX IF EXISTS idx_users_role;
@@ -37,6 +39,7 @@ DROP TABLE IF EXISTS project_images CASCADE;
 DROP TABLE IF EXISTS project_tags CASCADE;
 DROP TABLE IF EXISTS project_colors CASCADE;
 DROP TABLE IF EXISTS projects CASCADE;
+DROP TABLE IF EXISTS email_verification_tokens CASCADE;
 DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS addresses CASCADE;
 DROP TABLE IF EXISTS user_details CASCADE;
@@ -183,6 +186,16 @@ CREATE TABLE password_reset_tokens (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE email_verification_tokens (
+    token_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    code_hash VARCHAR(100) NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used BOOLEAN NOT NULL DEFAULT false,
+    attempts INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- ----------------------------------------------------------------------------
 -- 5. PROYECTOS Y TABLAS INTERMEDIAS (N:M)
 -- ----------------------------------------------------------------------------
@@ -306,6 +319,7 @@ CREATE INDEX idx_clicks_date ON mobile_app_clicks(event_date);
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_addresses_user_detail ON addresses(user_detail_id);
 CREATE INDEX idx_password_reset_user_active ON password_reset_tokens(user_id, used, expires_at DESC);
+CREATE INDEX idx_email_verification_user_active ON email_verification_tokens(user_id, used, expires_at DESC);
 
 CREATE INDEX idx_projects_client ON projects(user_client);
 CREATE INDEX idx_projects_employee ON projects(user_employee);

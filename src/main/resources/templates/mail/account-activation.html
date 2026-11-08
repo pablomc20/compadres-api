@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activa tu Cuenta y Verifica tu Correo</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #EAE0D5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #191614;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #EAE0D5; padding: 30px 15px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; background-color: #F6F1EB; border-radius: 12px; border: 1px solid #C6AC8F; overflow: hidden; box-shadow: 0 4px 15px rgba(25, 22, 20, 0.08);">
+                    <!-- Header con Logo -->
+                    <tr>
+                        <td align="center" style="background-color: #22333B; padding: 25px 20px;">
+                            <img src="cid:logoImage" alt="Carpintería Los Compadres" width="110" style="display: block; max-height: 110px; width: auto; border: 0;" />
+                            <h1 style="color: #EAE0D5; font-size: 20px; margin: 12px 0 0 0; font-weight: 600; letter-spacing: 0.5px;">Carpintería Los Compadres</h1>
+                            <p style="color: #C6AC8F; font-size: 13px; margin: 4px 0 0 0;">Activación de Cuenta</p>
+                        </td>
+                    </tr>
+                    <!-- Contenido Principal -->
+                    <tr>
+                        <td style="padding: 35px 30px;">
+                            <h2 style="font-size: 18px; color: #191614; margin-top: 0; font-weight: 600;">¡Hola, {{recipient}}!</h2>
+                            <p style="font-size: 14px; line-height: 1.6; color: #5E503F; margin: 12px 0 20px 0;">
+                                Gracias por formar parte de Carpintería Los Compadres. Utiliza el siguiente código de verificación temporal de 6 dígitos para activar tu cuenta y confirmar tu correo electrónico:
+                            </p>
+                            <!-- Bloque del Código OTP -->
+                            <div align="center" style="margin: 28px 0;">
+                                <div style="display: inline-block; background-color: #22333B; border: 2px solid #009688; border-radius: 8px; padding: 14px 32px; letter-spacing: 8px; font-size: 28px; font-weight: bold; color: #EAE0D5; text-align: center; font-family: Consolas, 'Courier New', monospace; user-select: all; -webkit-user-select: all;">
+                                    {{otpCode}}
+                                </div>
+                            </div>
+                            <p style="font-size: 13px; line-height: 1.5; color: #5E503F; text-align: center; margin: 0 0 20px 0;">
+                                ⏱️ Tu código es <strong>{{otpCode}}</strong> y es válido durante los próximos <strong>{{expirationMinutes}} minutos</strong>.
+                            </p>
+                            <div style="background-color: rgba(0, 150, 136, 0.08); border-left: 4px solid #009688; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+                                <p style="font-size: 13px; line-height: 1.5; color: #22333B; margin: 0;">
+                                    💡 <strong>Beneficio:</strong> Al verificar tu correo podrás recibir notificaciones automáticas y fotografías en tiempo real de tu mueble cuando esté listo o sea entregado.
+                                </p>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid #C6AC8F; margin: 25px 0;" />
+                            <p style="font-size: 12px; line-height: 1.5; color: #5E503F; margin: 0;">
+                                Si no creaste una cuenta en Carpintería Los Compadres, puedes ignorar este correo de forma segura.
+                            </p>
+                        </td>
+                    </tr>
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="background-color: #EAE0D5; padding: 18px 20px; border-top: 1px solid #C6AC8F;">
+                            <p style="font-size: 12px; color: #5E503F; margin: 0;">
+                                © Carpintería Los Compadres • Diseño y fabricación a medida
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

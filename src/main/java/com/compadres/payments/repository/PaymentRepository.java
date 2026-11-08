@@ -84,6 +84,24 @@ public class PaymentRepository {
                 .list();
     }
 
+    public List<UUID> findProjectParticipantIds(UUID projectId) {
+        String sql = """
+                SELECT user_client, user_employee
+                FROM projects
+                WHERE project_id = :projectId
+                """;
+
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> List.of(
+                        rs.getObject("user_client", UUID.class),
+                        rs.getObject("user_employee", UUID.class)))
+                .list()
+                .stream()
+                .flatMap(List::stream)
+                .toList();
+    }
+
     public List<PaymentResponse> findByContractId(UUID contractId) {
         String sql = """
                 SELECT p.payment_id, p.project_id, p.amount, p.payment_date, p.type, p.paid, p.created_at, p.updated_at

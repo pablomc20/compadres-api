@@ -2,6 +2,7 @@ package com.compadres.contracts.repository;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -91,6 +92,24 @@ public class ContractRepository {
                         rs.getObject("updated_at", OffsetDateTime.class)
                 ))
                 .optional();
+    }
+
+    public List<UUID> findProjectParticipantIds(UUID projectId) {
+        String sql = """
+                SELECT user_client, user_employee
+                FROM projects
+                WHERE project_id = :projectId
+                """;
+
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query((rs, rowNum) -> List.of(
+                        rs.getObject("user_client", UUID.class),
+                        rs.getObject("user_employee", UUID.class)))
+                .list()
+                .stream()
+                .flatMap(List::stream)
+                .toList();
     }
 
     public int update(UUID contractId, PatchContractRequest patch) {

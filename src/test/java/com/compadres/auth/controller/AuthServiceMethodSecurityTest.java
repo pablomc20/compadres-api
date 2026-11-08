@@ -69,6 +69,9 @@ class AuthServiceMethodSecurityTest {
     @MockitoBean
     private org.springframework.cache.CacheManager cacheManager;
 
+    @MockitoBean
+    private com.compadres.auth.service.AccountActivationService accountActivationService;
+
     @Test
     @DisplayName("El servicio de registro rechaza a un CLIENTE aunque la URL esté abierta")
     void serviceRejectsClientRole() throws Exception {

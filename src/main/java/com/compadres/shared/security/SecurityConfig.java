@@ -60,8 +60,8 @@ public class SecurityConfig {
                         .requestMatchers("/auth/login").permitAll()
                         // Auto-registro público de clientes: la cuenta queda pendiente y NO se emite token.
                         .requestMatchers("/auth/signup").permitAll()
-                        // Recuperación de contraseña mediante código OTP temporal: público.
-                        .requestMatchers("/auth/forgot-password", "/auth/reset-password").permitAll()
+                        // Recuperación de contraseña y activación de cuentas mediante código OTP temporal: público.
+                        .requestMatchers("/auth/forgot-password", "/auth/reset-password", "/auth/otp/send", "/auth/otp/verify").permitAll()
                         // Alta de clientes: exclusiva del personal (empleados de la empresa).
                         .requestMatchers("/auth/register").hasRole("EMPLOYEE")
                         // Gestión de clientes: listado, alta, edición y baja son del personal.

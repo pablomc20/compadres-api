@@ -7,14 +7,21 @@ import com.compadres.auth.dto.LoginRequest;
 import com.compadres.auth.dto.RegisterRequest;
 import com.compadres.auth.dto.ResetPasswordRequest;
 import com.compadres.auth.dto.ResetPasswordResponse;
+import com.compadres.auth.dto.SendOtpRequest;
+import com.compadres.auth.dto.SendOtpResponse;
 import com.compadres.auth.dto.SignupResponse;
+import com.compadres.auth.dto.VerifyOtpRequest;
+import com.compadres.auth.dto.VerifyOtpResponse;
+import com.compadres.auth.service.AccountActivationService;
 import com.compadres.auth.service.AuthService;
+import com.compadres.shared.security.UserPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final AccountActivationService accountActivationService;
 
     @PostMapping(
             value = "/login",
@@ -96,5 +104,34 @@ public class AuthController {
     public ResponseEntity<ResetPasswordResponse> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
         return ResponseEntity.ok(authService.resetPassword(request));
+    }
+
+    /**
+     * Solicitud de código OTP temporal de 6 dígitos para activación de cuenta y verificación de correo.
+     * Puede invocarse tanto de forma pública (indicando email) como autenticada (extrayendo email del JWT).
+     */
+    @PostMapping(
+            value = "/otp/send",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<SendOtpResponse> sendOtp(
+            @Valid @RequestBody(required = false) SendOtpRequest request,
+            @AuthenticationPrincipal UserPrincipal currentUser,
+            HttpServletRequest httpRequest) {
+        String clientIp = resolveClientIp(httpRequest);
+        return ResponseEntity.ok(accountActivationService.sendOtp(request, clientIp, currentUser));
+    }
+
+    /**
+     * Verificación del código OTP para confirmar el correo electrónico y habilitar la cuenta.
+     */
+    @PostMapping(
+            value = "/otp/verify",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<VerifyOtpResponse> verifyOtp(
+            @Valid @RequestBody VerifyOtpRequest request,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+        return ResponseEntity.ok(accountActivationService.verifyOtp(request, currentUser));
     }
 }

@@ -8,6 +8,7 @@ import com.compadres.contracts.dto.PatchContractRequest;
 import com.compadres.contracts.repository.ContractRepository;
 import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.security.UserAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContractService {
 
     private final ContractRepository contractRepository;
+    private final UserAccessGuard userAccessGuard;
 
     @Transactional
     @PreAuthorize("hasRole('EMPLOYEE')")
@@ -42,13 +44,23 @@ public class ContractService {
     }
 
     public ContractResponse getContractById(UUID contractId) {
-        return contractRepository.findById(contractId)
+        ContractResponse contract = contractRepository.findById(contractId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el contrato con ID: " + contractId));
+        requireProjectAccess(contract.projectId());
+        return contract;
     }
 
     public ContractResponse getContractByProjectId(UUID projectId) {
-        return contractRepository.findByProjectId(projectId)
+        ContractResponse contract = contractRepository.findByProjectId(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró ningún contrato para el proyecto con ID: " + projectId));
+        requireProjectAccess(projectId);
+        return contract;
+    }
+
+    private void requireProjectAccess(UUID projectId) {
+        userAccessGuard.requireEmployeeOrParticipant(
+                contractRepository.findProjectParticipantIds(projectId),
+                "No cuenta con los permisos necesarios para consultar la información financiera de este proyecto.");
     }
 
     @Transactional

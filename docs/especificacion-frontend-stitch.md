@@ -153,10 +153,19 @@ Esta documentación consolida los requerimientos funcionales, de diseño UI/UX y
 * **Recuperación de Contraseña por Código OTP (`/forgot-password`):**
   1. **Paso 1 (Solicitar código):** El usuario ingresa su correo o teléfono y consume `POST /auth/forgot-password` (`{"username": "..."}`). El backend valida que la cuenta esté activa, invalida códigos anteriores y genera un código numérico OTP de **6 dígitos** con vigencia de **15 minutos**.
   2. **Paso 2 (Restablecer contraseña):** El usuario ingresa el código de 6 dígitos (`code`) y su nueva contraseña (`newPassword`, mín. 8 caracteres) en `POST /auth/reset-password`. Cuenta con un máximo de **3 intentos** antes de que el código se bloquee automáticamente. Al completarse, redirige a `/login`.
+* **Activación de Cuentas y Verificación de Correo (`/auth/otp/send`, `/auth/otp/verify`):**
+  1. **Solicitud de OTP (`POST /auth/otp/send`):** Envía un código OTP de **6 dígitos** al correo electrónico (con vigencia de 15 minutos y cooldown de 60 segundos). Puede invocarse de forma pública enviando `{"email": "..."}` o autenticada tomando el correo de la sesión.
+  2. **Validación de OTP (`POST /auth/otp/verify`):** El usuario digita el código de 6 dígitos (`{"email": "...", "code": "123456"}`). Si es válido, se activa la cuenta (`enabled = TRUE`) y se marca el correo como verificado (`email_verified = TRUE`), desbloqueando el canal de notificaciones por correo.
 
 ### 3.4 Portal del Cliente: Seguimiento de Pedido (`/mi-proyecto` y `/mi-proyecto/:projectId`)
 
 * **Mis Proyectos:** Lista los pedidos del cliente autenticado mediante `GET /projectusers/client?clientId={userId}&type={IN_COURSE|NEW|FINISHED}` mostrando título, fecha estimada, días restantes (`daysRemaining`) y estatus actual.
+* **Canal y Preferencias de Notificaciones por Correo:**
+  * **Estado Inhabilitado (`emailVerified === false`):** Si el cliente no ha verificado su correo, la sección y switch de recepción de notificaciones por correo debe mostrarse **deshabilitada/inhabilitada**.
+  * **Mensaje de advertencia / Call-to-action en UI:** Debe mostrarse un mensaje informativo:
+    > ✉️ *"Verifica tu correo electrónico para recibir notificaciones y fotos de avance directo en tu bandeja de entrada."*
+  * **Acción de Verificación:** Un botón adyacente *"Verificar correo"* despliega un modal donde el cliente solicita el código OTP (`POST /auth/otp/send`) y lo ingresa (`POST /auth/otp/verify`). Al completarse, el estado del cliente pasa a `emailVerified: true` y el switch de notificaciones se desbloquea de inmediato.
+  * **Regla de Despacho de Correos:** El cliente recibirá notificaciones por correo **únicamente** cuando su proyecto pase a estatus **`FINISHED`** (mueble terminado y listo) o **`DELIVERED`** (mueble entregado) y **siempre que el personal haya adjuntado fotografías**. Para el resto de los estados o si no se adjuntaron fotos, solo se genera la notificación in-app en la campana de notificaciones.
 * **Vista Detalle del Pedido (`GET /projects/{projectId}/details`):**
   * **Tarjeta de Especificaciones Técnicas (`project`):** Muestra título, estilo (`style`), dimensiones (`size`, ej. `100cm x 200cm x 60cm`), categoría, materiales (`materials`), colores (`colors`), herrajes (`chapes`), fecha de inicio (`startDate`) y entrega estimada (`endDate`) / real (`realEndDate`).
   * **Línea de Avance Interactiva (`statusHistory` + `project.status`):** Renderiza las fases de fabricación indicando la fecha y hora exacta (`dateChanged`) en que se completó cada etapa.
@@ -248,6 +257,8 @@ server {
 | `POST` | `/auth/register` | `EMPLOYEE` / `ADMIN` | `RegisterRequest` | `AuthResponse` (`200`) | Alta o activación inmediata de un cliente por parte del personal. |
 | `POST` | `/auth/forgot-password` | Público | `ForgotPasswordRequest` | `ForgotPasswordResponse` (`200`) | Genera un código OTP de 6 dígitos (expira en 15 min) para cuentas activas. |
 | `POST` | `/auth/reset-password` | Público | `ResetPasswordRequest` | `ResetPasswordResponse` (`200`) | Valida el código OTP (máx. 3 intentos) y actualiza la contraseña con BCrypt. |
+| `POST` | `/auth/otp/send` | Público / Autenticado | `SendOtpRequest` (opcional si autenticado) | `SendOtpResponse` (`200`) | Envía código OTP de 6 dígitos al correo electrónico para activación y verificación. |
+| `POST` | `/auth/otp/verify` | Público / Autenticado | `VerifyOtpRequest` | `VerifyOtpResponse` (`200`) | Valida el OTP, marca `email_verified = TRUE`, activa la cuenta y desbloquea notificaciones. |
 
 #### B. Portafolio Público y Renderizado de Imágenes (`/public`, `/images/file`)
 
@@ -368,6 +379,29 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
 // POST /auth/reset-password - Response (200 OK)
 {
   "message": "La contraseña se ha restablecido correctamente. Ya puede iniciar sesión."
+}
+
+// POST /auth/otp/send - Request (Público o Autenticado)
+{
+  "email": "cliente@correo.com"
+}
+
+// POST /auth/otp/send - Response (200 OK)
+{
+  "message": "Si los datos coinciden con una cuenta registrada, recibirás un código temporal de 6 dígitos que expira en 15 minutos.",
+  "expiresInMinutes": 15
+}
+
+// POST /auth/otp/verify - Request
+{
+  "email": "cliente@correo.com",
+  "code": "482910"
+}
+
+// POST /auth/otp/verify - Response (200 OK)
+{
+  "message": "Correo electrónico verificado exitosamente. Tu cuenta está activa.",
+  "emailVerified": true
 }
 ```
 
