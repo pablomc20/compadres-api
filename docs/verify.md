@@ -55,6 +55,8 @@ server {
 }
 ```
 
+> **Estrategia de esquema:** Flyway está deshabilitado intencionalmente en este proyecto. El despliegue aplica el esquema completo desde `src/main/resources/db/schema_base.sql`, que es la fuente de verdad de la base de datos para el entorno objetivo. Las migraciones `db/migration` no forman parte del flujo operativo actual.
+
 ---
 
 ### 4.2 Mapa Completo de Endpoints REST (`compadres-api`)
@@ -78,23 +80,53 @@ server {
 
 | Método | Ruta | Acceso | Parámetros | Respuesta | Descripción |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/public/projectlist` | Público | `?page=0&size=10` | `PublicProjectPageResponse` | Lista paginada de proyectos para la galería pública. |
-| `GET` | `/public/project/{id}` | Público | `id` (UUID) | `PublicProjectResponse` | Detalle público de proyecto con galería `PUBLIC` (sin datos sensibles). |
+| `GET` | `/public/projectlist` | Público | `?page=0&size=10` | `PublicProjectPageResponse` | Lista paginada de proyectos con estado `DELIVERED` para la galería pública. La publicación no depende de que tengan imágenes. |
+| `GET` | `/public/project/{id}` | Público | `id` (UUID) | `PublicProjectResponse` | Detalle público de un proyecto `DELIVERED` con galería `PUBLIC` (sin datos sensibles). |
 | `GET` | `/images/file/{filename}` | Público | `filename` (o vía `/file/{filename}`) | `byte[]` (`image/*`) | Sirve el archivo binario desde MinIO con caché (`max-age=86400`). |
 
 #### C. Proyectos y Seguimiento (`/projects`, `/projectusers`)
 
 | Método | Ruta | Acceso | Request / Params | Respuesta | Descripción |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/projects` | `EMPLOYEE` / `ADMIN` | `CreateProjectRequest` | `CreateProjectResponse` (`201`) | Crea un proyecto completo con catálogos, contrato y pagos. |
+| `POST` | `/projects` | `EMPLOYEE` / `ADMIN` | `CreateProjectRequest` | `CreateProjectResponse` (`201`) | Crea un proyecto con catálogos y pagos opcionales. El contrato también es opcional: sin contrato inicia en `DELIVERED`; con contrato inicia en `NOT_APPLIED` y persiste el contrato. |
 | `GET` | `/projects/{projectId}/details` | `EMPLOYEE` / `ADMIN` o Participante | `projectId` (UUID) | `ProjectDetailsResponse` | Detalle integral: proyecto, contrato, pagos, historial de estados y usuarios. |
 | `GET` | `/projects/status/{projectId}` | `EMPLOYEE` / `ADMIN` o Participante | `projectId` (UUID) | `ProjectStatusResponse` | Devuelve el estatus actual (`{"status": "CUT"}`). |
 | `POST` | `/projects/status` | `EMPLOYEE` / `ADMIN` | `ChangeStatusProjectRequest` | `204 No Content` | Avanza el proyecto al siguiente estado en la máquina de estados. |
+| `PUT` | `/projects/{projectId}/portfolio-visibility` | `EMPLOYEE` / `ADMIN` | `{"visibleInPortfolio": true\|false}` | `ProjectPortfolioVisibilityResponse` | Habilita u oculta individualmente un proyecto en el portafolio. La publicación efectiva siempre exige estado `DELIVERED`; las imágenes son opcionales. |
 | `GET` | `/projects/images/{projectId}` | `EMPLOYEE` / `ADMIN` o Participante | `?type=PROGRESS` (opc.) | `List<ProjectImageResponse>` | Lista imágenes del proyecto filtradas según el rol del usuario. |
 | `POST` | `/projects/images/create` | `EMPLOYEE` / `ADMIN` | `ProjectImageRequest` | `204 No Content` | Vincula una imagen subida en `/images` a un proyecto con tipo y visibilidad. |
 | `GET` | `/projectusers/client` | `EMPLOYEE` / `ADMIN` o Titular | `?clientId={uuid}&type={IN_COURSE\|NEW\|FINISHED}` | `List<ProjectUserResponse>` | Lista los proyectos de un cliente para su portal de seguimiento. |
 | `GET` | `/projectusers/employee` | `EMPLOYEE` / `ADMIN` o Titular | `?employeeId={uuid}&type={IN_COURSE\|NEW\|FINISHED}` | `List<ProjectUserResponse>` | Lista los proyectos asignados a un empleado. |
 | `GET` | `/projects/{employeeId}/details-client` | `EMPLOYEE` / `ADMIN` | `employeeId` (UUID) | `List<DetailsClientResponse>` | Cartera de proyectos/clientes asignados al empleado. |
+
+**Construcción de URLs para `GET /projects/images/{projectId}`:**
+
+La respuesta `ProjectImageResponse` devuelve `filename` y `ext`, no rutas completas. Para obtener una variante se debe usar directamente esta convención:
+
+```text
+const imageUrl = (image, variant = "thumb") =>
+  `/images/file/${image.filename}_${variant}${image.ext}`;
+
+// Variantes válidas: orig, med, thumb
+imageUrl(image, "thumb"); // /images/file/image-1720000000000-a1b2c3d4_thumb.jpg
+imageUrl(image, "med");   // /images/file/image-1720000000000-a1b2c3d4_med.jpg
+imageUrl(image, "orig");  // /images/file/image-1720000000000-a1b2c3d4_orig.jpg
+```
+
+El prefijo se resuelve contra el host de la API, por ejemplo `https://carpinteriamarqz.online/api` si el frontend consume la API mediante el reverse proxy. No se debe usar `imageId` para construir la URL.
+
+Los clientes nunca reciben imágenes `PRIVATE`; el backend filtra esas imágenes antes de serializar la respuesta. El personal puede recibir imágenes `PRIVATE`, `CLIENT` y `PUBLIC`. El parámetro `type` es opcional y acepta `INITIAL`, `PROGRESS`, `FINAL`, `PORTAFOLIO` y `GARANTY`.
+
+**Evidencia requerida al avanzar de estado:**
+
+| Estado actual | Siguiente estado | Evidencia obligatoria | Visibilidad aplicada automáticamente |
+| :--- | :--- | :--- | :--- |
+| `ASSEMBLED` | `FINISHED` | Al menos un `imageId` en `imagesIds`, asociado como `PROGRESS` | `CLIENT` |
+| `FINISHED` | `DELIVERED` | Al menos un `imageId` en `imagesIds`, asociado como `FINAL` | `CLIENT` |
+
+La validación ocurre cuando se intenta **salir del estado actual**, no cuando se entra al siguiente estado. Por ello, no se exige evidencia para `CUT → ASSEMBLED` ni para `ASSEMBLED → FINISHED` con tipo `FINAL`; el tipo `PROGRESS` se solicita al salir de `ASSEMBLED` y `FINAL` al salir de `FINISHED`.
+
+> Las evidencias automáticas se guardan como `CLIENT`: el cliente participante puede verlas en `GET /projects/images/{projectId}`, pero no aparecen en el portafolio público (`PUBLIC`).
 
 #### D. Gestión de Imágenes Multimedia (`/images`)
 
@@ -146,6 +178,8 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
   * `PATCH /payments/{id}/pay` (`MarkPaymentPaidRequest`, acceso `EMPLOYEE` / `ADMIN`) → Marca un pago como liquidado (`isPaid: true`, `paymentDate`).
   * `DELETE /payments/{id}` (acceso `EMPLOYEE` / `ADMIN`) → Elimina registro de pago.
 
+**Nombre del indicador de pago:** los endpoints directos de `/payments` serializan el campo como `paid`. En cambio, el arreglo `payments` dentro de `ProjectDetailsResponse` serializa el mismo concepto como `isPaid`. El frontend debe mapear ambos nombres a una propiedad interna única, por ejemplo `isPaid`, antes de renderizar el estado del pago.
+
 ---
 
 ### 4.3 Contratos de Datos Principales (JSON Schemas / DTOs)
@@ -178,10 +212,13 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
 
 // POST /auth/forgot-password - Response (200 OK)
 {
-  "message": "Se ha generado un código de verificación de 6 dígitos con vigencia de 15 minutos.",
-  "expiresInMinutes": 15,
-  "resetCode": "482910"
+  "message": "Si los datos coinciden con una cuenta activa, recibirás un código temporal de 6 dígitos que expira en 15 minutos.",
+  "expiresInMinutes": 15
 }
+
+// El código no se devuelve en la respuesta HTTP.
+// Se envía al correo asociado a la cuenta y el usuario debe introducirlo
+// en la solicitud posterior de /auth/reset-password.
 
 // POST /auth/reset-password - Request
 {
@@ -316,6 +353,43 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
 }
 ```
 
+`statusHistory` se devuelve ordenado por `dateChanged` de forma descendente: el estado más reciente aparece primero y el más antiguo al final. Para renderizar una línea de progreso cronológica, el frontend debe invertir el arreglo antes de mostrarlo.
+
+**Criterio de publicación del portafolio:** solo los proyectos cuyo estado sea `DELIVERED` deben aparecer en `/public/projectlist` y `/public/project/{id}`. La existencia de imágenes `PUBLIC` no es requisito para publicar el proyecto; la galería puede estar vacía.
+
+El personal administra la decisión individual mediante `PUT /projects/{projectId}/portfolio-visibility`. El campo `visibleInPortfolio` inicia en `false` para que la publicación sea explícita. Aunque se habilite, un proyecto no aparece públicamente hasta estar en `DELIVERED`; si se deshabilita, deja de aparecer tanto en el listado como en su detalle público.
+
+Ejemplo de request y respuesta:
+
+```json
+// PUT /projects/{projectId}/portfolio-visibility
+{
+  "visibleInPortfolio": true
+}
+```
+
+```json
+{
+  "projectId": "660e8400-e29b-41d4-a716-446655440111",
+  "status": "DELIVERED",
+  "visibleInPortfolio": true
+}
+```
+
+#### Caché de catálogos
+
+Los catálogos de categorías, materiales, herrajes, colores y tags utilizan caché mediante `CatalogService`:
+
+| Catálogo | Lectura cacheada | Invalidación |
+| :--- | :--- | :--- |
+| Categorías | `GET /categories/all` | Crear, actualizar o eliminar categoría |
+| Materiales | `GET /materials/all` | Crear, actualizar o eliminar material |
+| Herrajes | `GET /chapes/all` | Crear, actualizar o eliminar herraje |
+| Colores | `GET /colors/all` | Crear, actualizar o eliminar color |
+| Tags | `GET /tags/all` | Crear, actualizar o eliminar tag |
+
+La configuración está declarada en `application.properties` con `spring.cache.type=simple` y los cinco nombres de caché explícitos. Es una caché local en memoria por instancia, sin TTL y sin sincronización entre réplicas; por ello no debe tratarse como fuente de verdad ni como almacenamiento persistente. Si el backend se escala horizontalmente, será necesario migrar a un proveedor compartido (por ejemplo Redis) o aceptar que cada instancia mantenga su propia caché.
+
 #### Estándar de Manejo de Errores (RFC 9457 `ProblemDetail`)
 Cualquier error de validación (`400`), falta de autenticación (`401`), permisos insuficientes (`403`) o recurso no encontrado (`404`) responde con el siguiente formato uniforme:
 ```json
@@ -348,13 +422,13 @@ Cualquier error de validación (`400`), falta de autenticación (`401`), permiso
 >
 > **1. Vistas Públicas:**
 > - **Home:** Hero de alto impacto con CTAs 'COTIZAR PROYECTO' y 'VER GALERÍA', sección de filosofía artesanal, grilla de Proyectos Destacados conectada a `GET /public/projectlist?page=0&size=4` y sección de testimonios.
-> - **Galería de Portafolio (`/galeria`):** Grilla paginada con filtros por categoría (`GET /categories/all`: Mesas, Closets, Cocinas Integrales, Puertas, Escritorios, etc.) y vista de detalle público (`GET /public/project/{id}`) con carrusel de imágenes. El backend devuelve en cada elemento de `gallery` las rutas completas `thumbPath`, `medPath` y `filePath`; el frontend debe utilizarlas directamente como `src`, sin anteponer `/images/file/`. También muestra medidas (`size`), estilo, materiales, colores y herrajes (`chapes`), sin datos financieros ni personales.
+> - **Galería de Portafolio (`/galeria`):** Grilla paginada únicamente de proyectos `DELIVERED`, con filtros por categoría (`GET /categories/all`: Mesas, Closets, Cocinas Integrales, Puertas, Escritorios, etc.) y vista de detalle público (`GET /public/project/{id}`) con carrusel de imágenes. Un proyecto puede aparecer aunque su `gallery` esté vacía. El backend devuelve en cada elemento de `gallery` las rutas completas `thumbPath`, `medPath` y `filePath`; el frontend debe utilizarlas directamente como `src`, sin anteponer `/images/file/`. También muestra medidas (`size`), estilo, materiales, colores y herrajes (`chapes`), sin datos financieros ni personales.
 > - **Contacto y Sobre Nosotros:** Historia del taller, formulario de contacto y mapa de ubicación.
 > - **Autenticación (`/login`, `/signup` y `/forgot-password`):** Login unificado por correo o teléfono (`POST /auth/login`) que redirige según el rol (`CLIENT` hacia `/mi-proyecto`; `EMPLOYEE` y `ADMIN` hacia `/admin`), formulario de auto-registro (`POST /auth/signup` con validación de `projectId` y pre-registro previo) y recuperación de contraseña en 2 pasos con código OTP de 6 dígitos (`POST /auth/forgot-password` y `POST /auth/reset-password`).
 >
 > **2. Portal del Cliente (`/mi-proyecto` — Rol `CLIENT`):**
 > - Lista de pedidos del cliente (`GET /projectusers/client?clientId={id}&type=IN_COURSE`) y vista de **Seguimiento de Pedido** alimentada por `GET /projects/{projectId}/details`.
-> - Incluye: Tarjeta de especificaciones técnicas (materiales, colores, herrajes, medidas, fechas de inicio y entrega estimada), Tarjeta de Estado Financiero y Contrato (`numberPaymentPaid` de `numberPayment` pagos realizados, presupuesto total `budget`, desglose de pagos `FIRST`/`SECOND`/`FINAL` y descarga de contrato), Galería de fotografías de avance (`GET /projects/images/{projectId}`) y **Línea de Progreso Interactiva (Status Bar)** mapeada a los estados reales (`NOT_APPLIED`, `DESIGNED` 'Diseño creado', `ACQUIRED` 'Adquiriendo materiales', `CUT` 'Haciendo cortes', `ASSEMBLED` 'Armando mueble', `FINISHED` 'Aplicando acabado / Listo', `DELIVERED` 'Mueble entregado') con íconos vectoriales y marcas de tiempo (`statusHistory`).
+> - Incluye: Tarjeta de especificaciones técnicas (materiales, colores, herrajes, medidas, fechas de inicio y entrega estimada), Tarjeta de Estado Financiero y Contrato (`numberPaymentPaid` de `numberPayment` pagos realizados, presupuesto total `budget`, desglose de pagos `FIRST`/`SECOND`/`FINAL` y descarga de contrato), Galería de fotografías de avance (`GET /projects/images/{projectId}`). Para estas imágenes el frontend construye `/images/file/{filename}_{thumb|med|orig}{ext}` usando `filename` y `ext` de cada elemento. También incluye **Línea de Progreso Interactiva (Status Bar)** mapeada a los estados reales (`NOT_APPLIED`, `DESIGNED` 'Diseño creado', `ACQUIRED` 'Adquiriendo materiales', `CUT` 'Haciendo cortes', `ASSEMBLED` 'Armando mueble', `FINISHED` 'Aplicando acabado / Listo', `DELIVERED` 'Mueble entregado') con íconos vectoriales y marcas de tiempo (`statusHistory`).
 > - Agrega el botón primario flotante/destacado **'CHATEAR SOBRE ESTE PROYECTO'** conectado al teléfono del carpintero asignado.
 >
 > **3. Panel de Administración (`/admin` — Roles `EMPLOYEE` y `ADMIN`, Modo Oscuro):**
