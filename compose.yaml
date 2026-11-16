@@ -11,16 +11,47 @@ services:
     environment:
       SERVER_PORT_BACK: "${SERVER_PORT_BACK:-8080}"
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-dev}"
-      POSTGRE_SQL_URI: "${POSTGRE_SQL_URI:-${POSTGRES_URL:-jdbc:postgresql://192.168.100.100:54331/bd-carpinteria}}"
+      POSTGRE_SQL_URI: "${POSTGRE_SQL_URI:-${POSTGRES_URL:-jdbc:postgresql://postgres-gestor:5432/bd-compadres}}"
       POSTGRE_SQL_USER: "${POSTGRE_SQL_USER:-${POSTGRES_USER:-rootPablo}}"
       POSTGRE_SQL_PASSWORD: "${POSTGRE_SQL_PASSWORD:-${POSTGRES_PASSWORD:-ctx7sk-a359e59a}}"
-      MINIO_ENDPOINT: "${MINIO_ENDPOINT:-http://192.168.100.100:9000}"
+      MINIO_ENDPOINT: "${MINIO_ENDPOINT:-http://minio-storage:9000}"
       MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-minioadmin}"
       MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-minioadmin}"
       MINIO_BUCKET_NAME: "${MINIO_BUCKET_NAME:-imagenes-carpinteria}"
       JWT_SECRET: "${JWT_SECRET:-compadres-secret-key-must-be-at-least-32-bytes-long-for-hs256}"
       JWT_EXPIRATION_MS: "${JWT_EXPIRATION_MS:-86400000}"
       ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}"
-      DOPPLER_TOKEN: "${DOPPLER_TOKEN:-}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-soporte@compadres.com}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-1234abcd}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+    depends_on:
+      - postgres-gestor
+
+  postgres-gestor:
+    image: postgres:15-alpine
+    container_name: postgres-gestor
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=rootPablo
+      - POSTGRES_PASSWORD=ctx7sk-a359e59a
+      - POSTGRES_DB=bd-compadres
+    volumes:
+      - ./.compadres-bd:/var/lib/postgresql/data
+    ports:
+      - "54332:5432"
+
+  minio-storage:
+    image: quay.io/minio/aistor/minio:latest
+    container_name: minio-storage
+    command: server /data --console-address ":9001" --license /license/minio.license
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minio-root-pcm
+      - MINIO_ROOT_PASSWORD=J#Z.3o9297Xl5nsr
+    volumes:
+      - ./.temp:/data
+      - ./minio.license:/license/minio.license:ro
