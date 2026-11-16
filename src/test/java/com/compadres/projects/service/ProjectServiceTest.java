@@ -1,6 +1,7 @@
 package com.compadres.projects.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,10 +12,13 @@ import com.compadres.projects.dto.CreateProjectRequest;
 import com.compadres.projects.dto.CreateProjectResponse;
 import com.compadres.projects.dto.ProjectClientNotificationInfo;
 import com.compadres.projects.dto.ProjectStatusInfo;
+import com.compadres.projects.dto.PublicProjectResponse;
+import com.compadres.projects.dto.StatusPayload;
 import com.compadres.projects.repository.ProjectRepository;
 import com.compadres.projects.repository.ProjectStatusRepository;
 import com.compadres.projects.repository.ProjectUserRepository;
 import com.compadres.shared.exception.DataValidationException;
+import com.compadres.shared.exception.ResourceNotFoundException;
 import com.compadres.shared.mail.MailService;
 import com.compadres.shared.security.UserAccessGuard;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +29,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -254,5 +259,60 @@ class ProjectServiceTest {
         verify(projectRepository).createProject(eq(request), eq("NOT_APPLIED"), any());
         verify(projectRepository).createContract(eq(projectId), any(), any());
         verify(projectStatusRepository).createStatusLog(projectId, "NOT_APPLIED", employeeId);
+    }
+
+    @Test
+    @DisplayName("getPublicProjectDetails retorna el detalle público incluyendo su historial de estatus")
+    void getPublicProjectDetails_whenProjectExists_returnsProjectWithStatusHistory() {
+        PublicProjectResponse baseProject = new PublicProjectResponse(
+                projectId,
+                "Mesa Parota",
+                "Industrial",
+                "200x100 cm",
+                "Mesas",
+                "DELIVERED",
+                "Patas acero",
+                "Natural",
+                "Parota",
+                "Acabado mate",
+                LocalDate.of(2026, 1, 10),
+                LocalDate.of(2026, 2, 10),
+                LocalDate.of(2026, 2, 8),
+                List.of()
+        );
+        List<StatusPayload> statusHistory = List.of(
+                new StatusPayload("DELIVERED", LocalDateTime.of(2026, 2, 8, 14, 0, 0)),
+                new StatusPayload("FINISHED", LocalDateTime.of(2026, 2, 5, 11, 30, 0)),
+                new StatusPayload("NOT_APPLIED", LocalDateTime.of(2026, 1, 10, 9, 0, 0))
+        );
+
+        when(projectRepository.findPublicProject(projectId)).thenReturn(Optional.of(baseProject));
+        when(projectStatusRepository.getStatusHistory(projectId)).thenReturn(statusHistory);
+
+        PublicProjectResponse result = projectService.getPublicProjectDetails(projectId);
+
+        assertThat(result).isNotNull();
+        assertThat(result.projectId()).isEqualTo(projectId);
+        assertThat(result.title()).isEqualTo("Mesa Parota");
+        assertThat(result.statusHistory()).hasSize(3);
+        assertThat(result.statusHistory().get(0).currentStatus()).isEqualTo("DELIVERED");
+        assertThat(result.statusHistory().get(1).currentStatus()).isEqualTo("FINISHED");
+        assertThat(result.statusHistory().get(2).currentStatus()).isEqualTo("NOT_APPLIED");
+
+        verify(projectRepository).findPublicProject(projectId);
+        verify(projectStatusRepository).getStatusHistory(projectId);
+    }
+
+    @Test
+    @DisplayName("getPublicProjectDetails lanza ResourceNotFoundException si el proyecto no existe")
+    void getPublicProjectDetails_whenProjectNotFound_throwsResourceNotFoundException() {
+        when(projectRepository.findPublicProject(projectId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectService.getPublicProjectDetails(projectId))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("No se encontró el proyecto con ID: " + projectId);
+
+        verify(projectRepository).findPublicProject(projectId);
+        verify(projectStatusRepository, never()).getStatusHistory(any());
     }
 }

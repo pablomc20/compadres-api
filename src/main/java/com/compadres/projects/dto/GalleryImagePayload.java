@@ -8,6 +8,8 @@ public record GalleryImagePayload(
         String medPath,
         String thumbPath,
         long size,
-        String mimeType
+        String mimeType,
+        String type,
+        String visibility
 ) {
 }

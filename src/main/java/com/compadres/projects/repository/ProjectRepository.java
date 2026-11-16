@@ -54,18 +54,19 @@ public class ProjectRepository {
                             'filename', i.filename,
                             'size', i.size,
                             'mimeType', i.mimetype,
-                            'ext', i.ext
+                            'ext', i.ext,
+                            'type', pi.type,
+                            'visibility', pi.visibility
                         )
                     )
                     FROM project_images AS pi
                     INNER JOIN images AS i ON i.image_id = pi.image_id
                     WHERE pi.project_id = p.project_id
-                    AND pi.visibility = 'PUBLIC'
+                    AND pi.visibility = :typeImage::image_visibility
                 ), '[]'::json)::text AS gallery
             FROM projects p
             INNER JOIN categories ca ON ca.category_id = p.category_id
-            WHERE p.status = 'DELIVERED'::project_status
-                AND p.visible_in_portfolio = TRUE
+            WHERE 
             """;
 
     private final JdbcClient jdbcClient;
@@ -339,11 +340,15 @@ public class ProjectRepository {
     }
 
     public List<PublicProjectResponse> getPublicProjects(int limit, long offset) {
-        String sql = PUBLIC_PROJECT_SELECT + " ORDER BY p.created_at DESC LIMIT :limit OFFSET :offset";
+        String typeImage = "PUBLIC";
+        String sql = PUBLIC_PROJECT_SELECT 
+            + " p.status = 'DELIVERED'::project_status AND p.visible_in_portfolio = TRUE ORDER BY p.created_at DESC LIMIT :limit OFFSET :offset";
 
+        System.out.println("SQL: " + sql);
         return jdbcClient.sql(sql)
                 .param("limit", limit)
                 .param("offset", offset)
+                .param("typeImage", typeImage)
                 .query((rs, rowNum) -> mapPublicProject(rs))
                 .list();
     }
@@ -352,10 +357,14 @@ public class ProjectRepository {
      * Detalle público de un proyecto: sin contrato, sin pagos y sin datos de los usuarios.
      */
     public Optional<PublicProjectResponse> findPublicProject(UUID projectId) {
-        String sql = PUBLIC_PROJECT_SELECT + " AND p.project_id = :projectId";
+        String typeImage = "CLIENT";
+        String sql = PUBLIC_PROJECT_SELECT + " p.project_id = :projectId";
+
+        System.out.println("SQL: " + sql);
 
         return jdbcClient.sql(sql)
                 .param("projectId", projectId)
+                .param("typeImage", typeImage)
                 .query((rs, rowNum) -> mapPublicProject(rs))
                 .optional();
     }
@@ -488,6 +497,8 @@ public class ProjectRepository {
                 String filename = (String) map.get("filename");
                 String ext = (String) map.get("ext");
                 String mimeType = (String) map.get("mimeType");
+                String type = (String) map.get("type");
+                String visibility = (String) map.get("visibility");
                 long size = map.get("size") instanceof Number num ? num.longValue() : 0L;
 
                 result.add(new GalleryImagePayload(
@@ -496,7 +507,9 @@ public class ProjectRepository {
                         "/images/file/" + filename + "_med" + ext,
                         "/images/file/" + filename + "_thumb" + ext,
                         size,
-                        mimeType
+                        mimeType,
+                        type,
+                        visibility
                 ));
             }
             return result;

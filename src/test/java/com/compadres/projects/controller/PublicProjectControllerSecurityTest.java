@@ -9,11 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import com.compadres.projects.dto.PublicProjectPageResponse;
 import com.compadres.projects.dto.PublicProjectResponse;
+import com.compadres.projects.dto.StatusPayload;
 import com.compadres.projects.service.ProjectService;
 import com.compadres.shared.exception.GlobalExceptionHandler;
 import com.compadres.shared.security.JwtAuthenticationFilter;
@@ -67,7 +69,7 @@ class PublicProjectControllerSecurityTest {
     }
 
     @Test
-    @DisplayName("GET /public/project/{id} sin token retorna el detalle público saneado")
+    @DisplayName("GET /public/project/{id} sin token retorna el detalle público saneado con statusHistory")
     void shouldExposeOnlyPublicDataWithoutToken() throws Exception {
         UUID projectId = UUID.randomUUID();
         when(projectService.getPublicProjectDetails(projectId)).thenReturn(new PublicProjectResponse(
@@ -84,11 +86,15 @@ class PublicProjectControllerSecurityTest {
                 LocalDate.now(),
                 LocalDate.now().plusDays(30),
                 LocalDate.now().plusDays(60),
-                List.of()));
+                List.of(),
+                List.of(new StatusPayload("DELIVERED", LocalDateTime.of(2026, 11, 10, 15, 30, 0)))));
 
         mockMvc.perform(get("/public/project/{id}", projectId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Cocina de madera"))
+                .andExpect(jsonPath("$.statusHistory").isArray())
+                .andExpect(jsonPath("$.statusHistory[0].currentStatus").value("DELIVERED"))
+                .andExpect(jsonPath("$.statusHistory[0].dateChanged").value("2026-11-10T15:30:00"))
                 .andExpect(jsonPath("$.contract").doesNotExist())
                 .andExpect(jsonPath("$.payments").doesNotExist())
                 .andExpect(jsonPath("$.users").doesNotExist());

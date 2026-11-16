@@ -21,15 +21,15 @@ public class ProjectUserController {
 
     @GetMapping("/employee")
     public ResponseEntity<List<ProjectUserResponse>> getProjectsForEmployee(
-            @RequestParam("employeeId") UUID employeeId,
-            @RequestParam("type") String type) {
+            @RequestParam UUID employeeId,
+            @RequestParam String type) {
         return ResponseEntity.ok(projectService.getProjectsForEmployee(employeeId, type));
     }
 
     @GetMapping("/client")
     public ResponseEntity<List<ProjectUserResponse>> getProjectsForClient(
-            @RequestParam("clientId") UUID clientId,
-            @RequestParam("type") String type) {
+            @RequestParam UUID clientId,
+            @RequestParam String type) {
         return ResponseEntity.ok(projectService.getProjectsForClient(clientId, type));
     }
 }

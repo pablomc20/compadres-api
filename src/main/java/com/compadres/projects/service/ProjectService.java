@@ -126,12 +126,15 @@ public class ProjectService {
     }
 
     /**
-     * Detalle público del proyecto: sin contrato, sin pagos y sin datos de los usuarios.
+     * Detalle público del proyecto: incluye catálogo, galería e historial de estatus,
+     * pero sin contrato, sin pagos y sin datos de los usuarios.
      * Es lo único que puede consultarse sin token.
      */
     public PublicProjectResponse getPublicProjectDetails(UUID projectId) {
-        return projectRepository.findPublicProject(projectId)
+        PublicProjectResponse project = projectRepository.findPublicProject(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
+        List<StatusPayload> statusHistory = projectStatusRepository.getStatusHistory(projectId);
+        return project.withStatusHistory(statusHistory);
     }
 
     public ProjectStatusResponse getStatus(UUID projectId) {
