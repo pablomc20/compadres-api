@@ -3,7 +3,7 @@
 -- Esquema DDL consolidado y datos semilla base para Compadres API
 -- Integra migraciones: V1 (Init), V2 (Seeds Catálogos), V3 (Seeds Colores),
 --                      V4 (Rol ADMIN), V5 (Password Reset Tokens),
---                      V6 (Email Verification Tokens)
+--                      V6 (Email Verification Tokens), V7 (Firma de Usuarios)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -75,7 +75,7 @@ CREATE TYPE project_status AS ENUM (
 
 CREATE TYPE request_type AS ENUM ('NEW', 'GARANTY', 'REPAIR');
 CREATE TYPE role_type AS ENUM ('PUBLIC', 'CLIENT', 'EMPLOYEE', 'ADMIN');
-CREATE TYPE image_type AS ENUM ('INITIAL', 'PROGRESS', 'FINAL', 'PORTAFOLIO', 'GARANTY');
+CREATE TYPE image_type AS ENUM ('INITIAL', 'PROGRESS', 'FINAL', 'PORTAFOLIO', 'GARANTY', 'SIGNED');
 CREATE TYPE image_visibility AS ENUM ('PRIVATE', 'CLIENT', 'PUBLIC');
 CREATE TYPE notification_type AS ENUM ('NEW_REQUEST', 'NEW_STATUS', 'NEW_COMMENT', 'NEW_PROJECT');
 CREATE TYPE payment_type AS ENUM ('FIRST', 'SECOND', 'FINAL');
@@ -145,6 +145,7 @@ CREATE TABLE users (
     role role_type NOT NULL DEFAULT 'PUBLIC',
     email_verified BOOLEAN NOT NULL DEFAULT false,
     phone_verified BOOLEAN NOT NULL DEFAULT false,
+    signature_image_id UUID REFERENCES images(image_id) ON DELETE SET NULL,
     deleted_at TIMESTAMPTZ DEFAULT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

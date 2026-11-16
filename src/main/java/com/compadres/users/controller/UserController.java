@@ -6,6 +6,7 @@ import com.compadres.users.dto.AddressRequest;
 import com.compadres.users.dto.AddressResponse;
 import com.compadres.users.dto.CreateUserRequest;
 import com.compadres.users.dto.PatchUserRequest;
+import com.compadres.users.dto.UpdateUserSignatureRequest;
 import com.compadres.users.dto.UserClientResponse;
 import com.compadres.users.dto.UserDetailsResponse;
 import com.compadres.users.dto.UserIdResponse;
@@ -52,6 +53,14 @@ public class UserController {
             @PathVariable String id,
             @Valid @RequestBody PatchUserRequest request) {
         return ResponseEntity.ok(userService.patchUser(id, request));
+    }
+
+    @PatchMapping("/{userId}/signature")
+    public ResponseEntity<Void> updateUserSignature(
+            @PathVariable String userId,
+            @Valid @RequestBody UpdateUserSignatureRequest request) {
+        userService.updateUserSignature(userId, request);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

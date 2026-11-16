@@ -11,6 +11,7 @@ import com.compadres.users.dto.AddressRequest;
 import com.compadres.users.dto.AddressResponse;
 import com.compadres.users.dto.CreateUserRequest;
 import com.compadres.users.dto.PatchUserRequest;
+import com.compadres.users.dto.UpdateUserSignatureRequest;
 import com.compadres.users.dto.UserClientResponse;
 import com.compadres.users.dto.UserDetailsResponse;
 import com.compadres.users.dto.UserIdResponse;
@@ -119,6 +120,32 @@ public class UserService {
         if (updated == 0) {
             throw new ResourceNotFoundException("Usuario no encontrado: " + rawId);
         }
+    }
+
+    /**
+     * Vincula una imagen de firma digital ({@code SIGNED}) al usuario indicado.
+     * Puede invocarlo el personal ({@code EMPLOYEE}/{@code ADMIN}) o el propio titular.
+     */
+    @Transactional
+    public void updateUserSignature(String rawUserId, UpdateUserSignatureRequest request) {
+        UUID userId = parseUuid(rawUserId, "ID de usuario inválido");
+        userAccessGuard.requireEmployeeOrOwner(
+                userId,
+                "No cuenta con los permisos necesarios para actualizar la firma de otro usuario.");
+
+        if (request.type() == null || !"SIGNED".equalsIgnoreCase(request.type().trim())) {
+            throw new DataValidationException("El tipo de imagen para la firma debe ser SIGNED.");
+        }
+
+        if (!userRepository.existsActiveUserById(userId)) {
+            throw new ResourceNotFoundException("Usuario no encontrado: " + rawUserId);
+        }
+
+        if (!userRepository.existsImageById(request.imageId())) {
+            throw new ResourceNotFoundException("Imagen no encontrada: " + request.imageId());
+        }
+
+        userRepository.updateUserSignatureImage(userId, request.imageId());
     }
 
     // =========================================================================

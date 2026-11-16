@@ -29,9 +29,15 @@ public class UserRepository {
                     ud.tax_id,
                     ud.person_type::text AS person_type,
                     ud.legal_name,
-                    ud.url_image
+                    ud.url_image,
+                    CASE
+                        WHEN img.image_id IS NOT NULL
+                        THEN '/images/file/' || img.filename || '_orig' || COALESCE(img.ext, '')
+                        ELSE NULL
+                    END AS signature_url
                 FROM users u
                 INNER JOIN user_details ud ON ud.user_id = u.user_id
+                LEFT JOIN images img ON img.image_id = u.signature_image_id
                 WHERE u.user_id = :userId
                   AND u.deleted_at IS NULL
                 """;
@@ -45,9 +51,17 @@ public class UserRepository {
         String sql = """
                 SELECT
                     u.user_id::text AS id,
-                    ud.legal_representative AS name
+                    ud.legal_representative AS name,
+                    CASE
+                        WHEN img.image_id IS NOT NULL
+                        THEN '/images/file/' || img.filename || '_orig' || COALESCE(img.ext, '')
+                        ELSE NULL
+                    END AS signature_url,
+                    u.email,
+                    ud.phone
                 FROM users u
                 INNER JOIN user_details ud ON ud.user_id = u.user_id
+                LEFT JOIN images img ON img.image_id = u.signature_image_id
                 WHERE u.role = 'CLIENT'
                   AND u.deleted_at IS NULL
                 ORDER BY ud.legal_representative
@@ -55,6 +69,47 @@ public class UserRepository {
         return jdbcClient.sql(sql)
                 .query(UserClientResponse.class)
                 .list();
+    }
+
+    public boolean existsActiveUserById(UUID userId) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1 FROM users
+                    WHERE user_id = :userId
+                      AND deleted_at IS NULL
+                )
+                """;
+        return Boolean.TRUE.equals(jdbcClient.sql(sql)
+                .param("userId", userId)
+                .query(Boolean.class)
+                .single());
+    }
+
+    public boolean existsImageById(UUID imageId) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1 FROM images
+                    WHERE image_id = :imageId
+                )
+                """;
+        return Boolean.TRUE.equals(jdbcClient.sql(sql)
+                .param("imageId", imageId)
+                .query(Boolean.class)
+                .single());
+    }
+
+    public int updateUserSignatureImage(UUID userId, UUID imageId) {
+        String sql = """
+                UPDATE users
+                SET signature_image_id = :imageId,
+                    updated_at = NOW()
+                WHERE user_id = :userId
+                  AND deleted_at IS NULL
+                """;
+        return jdbcClient.sql(sql)
+                .param("imageId", imageId)
+                .param("userId", userId)
+                .update();
     }
 
     public Optional<Boolean> findIsEnabled(UUID userId) {

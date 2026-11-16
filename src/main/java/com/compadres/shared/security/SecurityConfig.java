@@ -65,9 +65,10 @@ public class SecurityConfig {
                         // Alta de clientes: exclusiva del personal (empleados de la empresa).
                         .requestMatchers("/auth/register").hasRole("EMPLOYEE")
                         // Gestión de clientes: listado, alta, edición y baja son del personal.
-                        // (Las direcciones y la consulta de un usuario permiten también al titular.)
+                        // (Las direcciones, firma digital y la consulta de un usuario permiten también al titular.)
                         .requestMatchers(HttpMethod.GET, "/users/clients").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/users").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/users/*/signature").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/users/*").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.DELETE, "/users/*").hasRole("EMPLOYEE")
                         // Gestión de proyectos: el personal es quien da de alta proyectos,

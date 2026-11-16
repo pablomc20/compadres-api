@@ -7,7 +7,8 @@ public enum ImageType {
     PROGRESS,
     FINAL,
     PORTAFOLIO,
-    GARANTY;
+    GARANTY,
+    SIGNED;
 
     public static ImageType fromValue(String value) {
         if (value == null) {

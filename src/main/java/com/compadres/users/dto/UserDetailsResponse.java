@@ -10,6 +10,7 @@ public record UserDetailsResponse(
         String taxId,
         String personType,
         String legalName,
-        String urlImage
+        String urlImage,
+        String signatureUrl
 ) {
 }

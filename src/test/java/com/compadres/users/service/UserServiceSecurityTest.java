@@ -2,19 +2,22 @@ package com.compadres.users.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.compadres.projects.model.ImageType;
+import com.compadres.shared.exception.DataValidationException;
 import com.compadres.shared.exception.ForbiddenException;
+import com.compadres.shared.exception.ResourceNotFoundException;
 import com.compadres.shared.security.UserAccessGuard;
 import com.compadres.shared.security.UserPrincipal;
 import com.compadres.users.dto.CreateUserRequest;
 import com.compadres.users.dto.PatchUserRequest;
+import com.compadres.users.dto.UpdateUserSignatureRequest;
 import com.compadres.users.dto.UserDetailsResponse;
 import com.compadres.users.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -106,6 +109,115 @@ class UserServiceSecurityTest {
         assertProtected("deleteUser", String.class);
     }
 
+    @Test
+    @DisplayName("Un CLIENTE no puede actualizar la firma de otro usuario")
+    void clientCannotUpdateAnotherUserSignature() {
+        authenticateAs(clientPrincipal());
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(UUID.randomUUID())
+                .type("SIGNED")
+                .build();
+
+        assertThatThrownBy(() -> userService.updateUserSignature(UUID.randomUUID().toString(), request))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("firma");
+    }
+
+    @Test
+    @DisplayName("Un CLIENTE sí puede vincular su propia firma con tipo SIGNED")
+    void clientCanUpdateOwnSignature() {
+        UUID ownId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        authenticateAs(clientPrincipal(ownId));
+        when(userRepository.existsActiveUserById(ownId)).thenReturn(true);
+        when(userRepository.existsImageById(imageId)).thenReturn(true);
+
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(imageId)
+                .type("SIGNED")
+                .build();
+
+        userService.updateUserSignature(ownId.toString(), request);
+
+        verify(userRepository).updateUserSignatureImage(ownId, imageId);
+    }
+
+    @Test
+    @DisplayName("Un EMPLOYEE o ADMIN puede vincular la firma de cualquier usuario")
+    void employeeOrAdminCanUpdateAnyUserSignature() {
+        UUID targetUserId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        authenticateAs(adminPrincipal());
+        when(userRepository.existsActiveUserById(targetUserId)).thenReturn(true);
+        when(userRepository.existsImageById(imageId)).thenReturn(true);
+
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(imageId)
+                .type("SIGNED")
+                .build();
+
+        userService.updateUserSignature(targetUserId.toString(), request);
+
+        verify(userRepository).updateUserSignatureImage(targetUserId, imageId);
+    }
+
+    @Test
+    @DisplayName("updateUserSignature rechaza tipos distintos a SIGNED")
+    void updateUserSignatureRejectsNonSignedType() {
+        UUID ownId = UUID.randomUUID();
+        authenticateAs(clientPrincipal(ownId));
+
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(UUID.randomUUID())
+                .type("INITIAL")
+                .build();
+
+        assertThatThrownBy(() -> userService.updateUserSignature(ownId.toString(), request))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageContaining("SIGNED");
+    }
+
+    @Test
+    @DisplayName("updateUserSignature lanza ResourceNotFoundException si el usuario no existe")
+    void updateUserSignatureRejectsMissingUser() {
+        UUID targetUserId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.existsActiveUserById(targetUserId)).thenReturn(false);
+
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(UUID.randomUUID())
+                .type("SIGNED")
+                .build();
+
+        assertThatThrownBy(() -> userService.updateUserSignature(targetUserId.toString(), request))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("updateUserSignature lanza ResourceNotFoundException si la imagen no existe")
+    void updateUserSignatureRejectsMissingImage() {
+        UUID targetUserId = UUID.randomUUID();
+        UUID imageId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.existsActiveUserById(targetUserId)).thenReturn(true);
+        when(userRepository.existsImageById(imageId)).thenReturn(false);
+
+        UpdateUserSignatureRequest request = UpdateUserSignatureRequest.builder()
+                .imageId(imageId)
+                .type("SIGNED")
+                .build();
+
+        assertThatThrownBy(() -> userService.updateUserSignature(targetUserId.toString(), request))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("ImageType soporta el valor SIGNED")
+    void imageTypeIncludesSigned() {
+        assertThat(ImageType.fromValue("SIGNED")).isEqualTo(ImageType.SIGNED);
+        assertThat(ImageType.fromValue("signed")).isEqualTo(ImageType.SIGNED);
+    }
+
     private void assertProtected(String methodName, Class<?>... parameterTypes) throws Exception {
         Method method = UserService.class.getMethod(methodName, parameterTypes);
         PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
@@ -149,6 +261,21 @@ class UserServiceSecurityTest {
                 UUID.randomUUID(),
                 "Admin Staff",
                 "5599887766",
+                null,
+                true,
+                true);
+    }
+
+    private UserPrincipal adminPrincipal() {
+        return new UserPrincipal(
+                UUID.randomUUID(),
+                "superadmin@compadres.com",
+                "secret",
+                true,
+                "ADMIN",
+                UUID.randomUUID(),
+                "Super Admin",
+                "5599887700",
                 null,
                 true,
                 true);
