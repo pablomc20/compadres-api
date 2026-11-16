@@ -1,3 +1,126 @@
+## 3. Arquitectura de la Información y Secciones del Sitio 🏗️
+
+Esta sección define la experiencia que debe construir el frontend y sus límites con respecto al contrato actual de `compadres-api`. Las rutas protegidas requieren `Authorization: Bearer <token>` y las respuestas deben tratarse como la fuente de verdad para nombres de campos, roles y estados.
+
+### 3.1 Página de Inicio (Home — Pública)
+
+1. **Hero de bienvenida:** mensaje principal acompañado de fotografías de alta resolución del taller o de proyectos terminados.
+   - CTA principal: **`NUESTROS PROYECTOS`**, que lleva a `/galeria`.
+   - CTA secundario recomendado: **`COTIZAR PROYECTO`**, que lleva al flujo de contacto definido por el frontend.
+2. **Introducción y filosofía:** bloque editorial sobre la pasión por la madera, el trabajo artesanal, la selección de maderas finas (Parota, Nogal, Encino y Cedro) y la atención al detalle.
+3. **Proyectos destacados:** consumir `GET /public/projectlist?page=0&size=4`. Solo deben mostrarse proyectos que el personal haya publicado y cuyo estado sea `DELIVERED`; pueden tener la galería vacía.
+4. **Testimonios:** sección editorial de prueba social. No existe actualmente un endpoint de testimonios en el backend.
+
+### 3.2 Galería de Proyectos / Portafolio Público (`/galeria`)
+
+* **Consumo base:**
+  - `GET /public/projectlist?page={page}&size={size}`.
+  - `GET /categories/all`.
+  - `GET /tags/all`.
+* **Criterio de publicación:** el backend solo devuelve proyectos con `status = DELIVERED` y `visibleInPortfolio = true`. La existencia de imágenes no es requisito; una galería vacía es válida.
+* **Filtros y agrupaciones visuales:** las categorías semilla actuales incluyen Mesas, Sillas, Escritorios, Closets, Camas, Burós, Cómodas, Libreros, Repisas, Muebles de TV, Alacenas, Barras, Recepciones, Mostradores, Puertas y Cocinas Integrales. La interfaz puede agruparlas como:
+  - **Muebles residenciales:** Mesas, Sillas, Escritorios, Closets, Camas, Burós, Cómodas, Libreros, Repisas, Muebles de TV, Alacenas y Cocinas Integrales.
+  - **Estructuras y carpintería arquitectónica:** Puertas y Barras.
+  - **Comercial y proyectos mixtos:** Recepciones y Mostradores; los estilos como Industrial o Moderno provienen de tags o del campo `style`.
+* **Limitación actual de filtros:** `/public/projectlist` solo acepta `page` y `size`; no existe filtrado server-side por categoría o tag. Si el frontend requiere filtros sobre todo el catálogo, deberá solicitarse una ampliación del endpoint. No se debe presentar como una capacidad actual del backend.
+
+#### Vista de detalle público (`/galeria/:id`)
+
+* Consume `GET /public/project/{id}` y recibe `PublicProjectResponse`.
+* Muestra `title`, `style`, `size`, `category`, `materials`, `colors`, `chapes`, `additionals`, `startDate`, `endDate`, `realEndDate` y `gallery`.
+* Cada elemento de `gallery` ya contiene `filePath`, `medPath` y `thumbPath`; deben utilizarse directamente como `src`. No se debe anteponer nuevamente `/images/file/`.
+* Un proyecto no publicado o que no esté en `DELIVERED` no debe abrirse como detalle público; el backend responde como recurso no encontrado.
+* **Privacidad por diseño:** la vista no expone contratos, presupuestos, pagos, usuarios ni datos personales del cliente.
+
+### 3.3 Autenticación, Registro y Recuperación de Contraseña (`/login`, `/signup`, `/forgot-password`)
+
+#### Inicio de sesión (`/login`)
+
+* Consume `POST /auth/login` con:
+
+  ```json
+  { "username": "correo@ejemplo.com o teléfono", "password": "..." }
+  ```
+
+* `username` acepta correo electrónico o teléfono.
+* La respuesta `AuthResponse` incluye `token` cuando corresponde, `role`, `active`, `emailVerified`, `id`, `name`, `email`, `phone` y `uriImage`.
+* Redirección por rol:
+  - `CLIENT` → `/mi-proyecto`.
+  - `EMPLOYEE` o `ADMIN` → `/admin`.
+  - La sección de catálogos solo debe habilitarse para `ADMIN`.
+
+#### Auto-registro de clientes (`/signup`)
+
+* Consume `POST /auth/signup` con `name`, `email` o `phone`, `password` y `projectId`.
+* El backend exige un usuario previamente registrado por el personal y valida que `projectId` pertenezca a ese cliente.
+* Si es válido, completa la cuenta, la deja habilitada para iniciar sesión y **no devuelve un JWT**. El frontend debe redirigir a `/login`.
+* Si falta el proyecto, no existe el pre-registro o el proyecto no pertenece al cliente, se muestra el `ProblemDetail` de validación.
+
+#### Recuperación de contraseña por OTP (`/forgot-password`)
+
+1. El usuario envía `POST /auth/forgot-password` con `{ "username": "correo o teléfono" }`.
+2. Para una cuenta activa, el backend invalida códigos anteriores, genera un OTP numérico de 6 dígitos y lo envía al correo asociado, con vigencia de 15 minutos.
+3. La respuesta HTTP **no contiene el código**; solo informa que se envió de forma uniforme para evitar enumeración de cuentas.
+4. El usuario envía `POST /auth/reset-password` con `username`, `code` y `newPassword` de al menos 8 caracteres. El código se bloquea al alcanzar 3 intentos fallidos.
+5. Al completar el proceso, el frontend redirige a `/login`.
+
+> Si el usuario solicita recuperación usando teléfono, debe existir un correo asociado para que el backend pueda entregar el código por email.
+
+#### Activación y verificación de correo (`/auth/otp/send`, `/auth/otp/verify`)
+
+1. `POST /auth/otp/send` envía un código de 6 dígitos con vigencia de 15 minutos y cooldown de 60 segundos. Puede ser público con `{ "email": "..." }` o autenticado sin cuerpo, tomando el correo de la sesión.
+2. `POST /auth/otp/verify` recibe `code` y, para solicitudes públicas, `email`; una sesión autenticada puede resolver el correo desde el JWT.
+3. Al validar el código, la respuesta devuelve `emailVerified: true`; la cuenta queda habilitada y el correo verificado.
+
+### 3.4 Portal del Cliente: Seguimiento de Pedido (`/mi-proyecto` y `/mi-proyecto/:projectId`)
+
+#### Mis proyectos
+
+* Consume `GET /projectusers/client?clientId={userId}&type={IN_COURSE|NEW|FINISHED}` usando el `id` del usuario autenticado.
+* Cada elemento puede mostrar `title`, `startDate`, `estimatedCompletionDate`, `actualCompletionDate`, `daysRemaining`, `status` y `lastStatusDate`.
+* El cliente solo puede consultar sus propios proyectos; el backend valida la pertenencia.
+
+#### Estado de verificación de correo y notificaciones
+
+* Si `emailVerified === false`, la interfaz debe mostrar el canal de email como no disponible y ofrecer **Verificar correo**.
+* Mensaje recomendado:
+
+  > ✉️ *Verifica tu correo electrónico para recibir notificaciones y fotos de avance directo en tu bandeja de entrada.*
+
+* El modal solicita y valida el OTP mediante `/auth/otp/send` y `/auth/otp/verify`.
+* El backend genera notificaciones in-app al cambiar el estado. Envía email únicamente cuando el proyecto avanza a `FINISHED` o `DELIVERED`, existe al menos una fotografía de evidencia y el correo del cliente está verificado.
+* Actualmente no existe un endpoint de preferencias para activar o desactivar un switch de notificaciones; el frontend no debe simular una preferencia persistente que el backend no almacena.
+
+#### Detalle del pedido (`GET /projects/{projectId}/details`)
+
+* **Especificaciones técnicas (`project`):** título, estilo, dimensiones, categoría, materiales, colores, herrajes y fechas (`startDate`, `endDate`, `realEndDate`).
+* **Línea de avance (`project.status` + `statusHistory`):** renderiza los estados reales y la fecha/hora `dateChanged`. El historial llega del más reciente al más antiguo; para una línea cronológica debe invertirse en la interfaz.
+
+**Regla de presentación del estado final:** el frontend debe combinar `project.status` con `project.realEndDate`; el valor de `status` por sí solo no distingue entre un proyecto listo para entrega y uno ya entregado.
+
+| Condición del API | Texto que debe mostrar la UI | Línea de progreso |
+| :--- | :--- | :--- |
+| `status === "FINISHED"` | **El proyecto ha sido ensamblado** | Visible |
+| `status === "DELIVERED" && realEndDate === null` | **Mueble terminado / listo para entrega** | Visible |
+| `status === "DELIVERED" && realEndDate !== null` | **Mueble entregado** | Oculta |
+
+Esta es una regla de presentación para el frontend. No deben modelarse dos estados distintos llamados `DELIVERED`: la fecha `realEndDate` es la que determina si el mueble ya fue entregado y si debe ocultarse la línea de progreso.
+* **Contrato y pagos (`contract` + `payments`):**
+  - contrato: `budget`, `numberPayment`, `numberPaymentPaid`, `description`, `status` y `fileUrl`;
+  - pagos: `amount`, `paymentDate`, `type` (`FIRST`, `SECOND`, `FINAL`) y el indicador de pago según el DTO recibido (`isPaid` dentro de `ProjectDetailsResponse`).
+* **Galería de avance:** consume `GET /projects/images/{projectId}`. El cliente recibe imágenes `CLIENT` y `PUBLIC`, nunca `PRIVATE`. Las imágenes se clasifican por `INITIAL`, `PROGRESS`, `FINAL`, `PORTAFOLIO` o `GARANTY`; la respuesta entrega `filename` y `ext`, por lo que el frontend construye `/images/file/{filename}_{thumb|med|orig}{ext}`.
+* **Soporte contextual:** el botón **`CHATEAR SOBRE ESTE PROYECTO`** puede usar el teléfono del empleado en `users.phone` y el título del proyecto para generar un enlace de WhatsApp. Debe normalizar el teléfono al formato requerido por `https://wa.me/`.
+
+### 3.5 Sección “Sobre Nosotros” y Página de Contacto (`/nosotros`, `/contacto`)
+
+* **Sobre Nosotros:** comunicar excelencia artesanal, maderas seleccionadas, herrajes de cierre suave o telescópicos y acabados de precisión.
+* **Contacto:** mostrar formulario de Nombre, Email, Teléfono, Asunto y Mensaje, datos directos y mapa de Google Maps.
+* **Límite de integración:** el backend actual no expone un endpoint de contacto ni de envío de prospectos. El formulario requiere una integración adicional o debe quedar como interacción visual hasta definir ese contrato.
+
+---
+
+### 3.6 Panel de Administración (`/admin` — Roles `EMPLOYEE` y `ADMIN`)
+
 Interfaz segura en **Modo Oscuro profesional** con navegación lateral y permisos diferenciados según el rol en el JWT (`EMPLOYEE` vs `ADMIN`, donde `ADMIN` posee `ROLE_ADMIN` + `ROLE_EMPLOYEE`):
 
 1. **Dashboard del Personal (`EMPLOYEE` / `ADMIN`):**
@@ -281,6 +404,15 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
       "size": 245120,
       "mimeType": "image/jpeg"
     }
+  ],
+  "statusHistory": [
+    { "currentStatus": "NOT_APPLIED", "dateChanged": "2026-09-01T10:15:00" },
+    { "currentStatus": "DESIGNED", "dateChanged": "2026-09-05T12:30:00" },
+    { "currentStatus": "ACQUIRED", "dateChanged": "2026-09-10T09:00:00" },
+    { "currentStatus": "CUT", "dateChanged": "2026-09-16T16:45:00" },
+    { "currentStatus": "ASSEMBLED", "dateChanged": "2026-09-22T18:20:00" },
+    { "currentStatus": "FINISHED", "dateChanged": "2026-09-27T11:00:00" },
+    { "currentStatus": "DELIVERED", "dateChanged": "2026-09-29T17:30:00" }
   ]
 }
 ```

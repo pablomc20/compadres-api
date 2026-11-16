@@ -430,6 +430,15 @@ Cada uno de los 5 catálogos expone la misma estructura REST con lectura públic
       "size": 245120,
       "mimeType": "image/jpeg"
     }
+  ],
+  "statusHistory": [
+    { "currentStatus": "NOT_APPLIED", "dateChanged": "2026-09-01T10:15:00" },
+    { "currentStatus": "DESIGNED", "dateChanged": "2026-09-05T12:30:00" },
+    { "currentStatus": "ACQUIRED", "dateChanged": "2026-09-10T09:00:00" },
+    { "currentStatus": "CUT", "dateChanged": "2026-09-16T16:45:00" },
+    { "currentStatus": "ASSEMBLED", "dateChanged": "2026-09-22T18:20:00" },
+    { "currentStatus": "FINISHED", "dateChanged": "2026-09-27T11:00:00" },
+    { "currentStatus": "DELIVERED", "dateChanged": "2026-09-29T17:30:00" }
   ]
 }
 ```
