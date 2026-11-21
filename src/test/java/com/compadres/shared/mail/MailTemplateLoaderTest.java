@@ -65,6 +65,22 @@ class MailTemplateLoaderTest {
     }
 
     @Test
+    @DisplayName("Debe escapar etiquetas HTML en variables para prevenir inyección HTML en correos")
+    void escapesHtmlInVariables() {
+        Map<String, String> vars = Map.of(
+                "recipient", "<script>alert(1)</script><a href=\"https://evil.test\">Haz clic</a>",
+                "otpCode", "123456",
+                "expirationMinutes", "15"
+        );
+
+        String html = loader.loadTemplate("password-reset.html", vars);
+
+        assertThat(html).doesNotContain("<script>");
+        assertThat(html).doesNotContain("href=\"https://evil.test\"");
+        assertThat(html).contains("&lt;script&gt;alert(1)&lt;/script&gt;");
+    }
+
+    @Test
     @DisplayName("Debe lanzar excepción si el archivo de plantilla no existe")
     void throwsWhenTemplateNotFound() {
         assertThatThrownBy(() -> loader.loadTemplate("non-existent.html", Map.of()))

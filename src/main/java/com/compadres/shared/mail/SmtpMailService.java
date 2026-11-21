@@ -35,8 +35,6 @@ public class SmtpMailService implements MailService {
         String greetingName = sanitizeRecipient(recipient);
         String subject = otpCode + " es tu código de recuperación de contraseña";
 
-        System.out.println(subject);
-
         Map<String, String> variables = Map.of(
                 "recipient", greetingName,
                 "otpCode", otpCode,

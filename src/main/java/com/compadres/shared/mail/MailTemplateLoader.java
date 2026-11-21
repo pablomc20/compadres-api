@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
+import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,7 +35,9 @@ public class MailTemplateLoader {
         if (variables != null) {
             for (Map.Entry<String, String> entry : variables.entrySet()) {
                 String placeholder = "{{" + entry.getKey() + "}}";
-                String replacement = entry.getValue() != null ? entry.getValue() : "";
+                String replacement = entry.getValue() != null
+                        ? HtmlUtils.htmlEscape(entry.getValue(), StandardCharsets.UTF_8.name())
+                        : "";
                 processed = processed.replace(placeholder, replacement);
             }
         }
