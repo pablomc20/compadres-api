@@ -108,15 +108,21 @@ class RateLimiterServiceTest {
     }
 
     @Test
-    @DisplayName("cleanupExpiredEntries: descarta registros con más de 1 hora de inactividad")
+    @DisplayName("cleanupExpiredEntries: descarta registros con más de 1 hora de inactividad y libera los mapas en memoria")
     void cleanupRemovesOldEntries() {
         rateLimiterService.checkIdentifierRateLimit("test@example.com");
         rateLimiterService.checkIpRateLimit("10.0.0.1");
+
+        assertThat(rateLimiterService.trackedIdentifiersCount()).isEqualTo(1);
+        assertThat(rateLimiterService.trackedIpsCount()).isEqualTo(1);
 
         // Avanzar el reloj 2 horas
         clock.advanceSeconds(7200);
 
         rateLimiterService.cleanupExpiredEntries();
+
+        assertThat(rateLimiterService.trackedIdentifiersCount()).isZero();
+        assertThat(rateLimiterService.trackedIpsCount()).isZero();
 
         // Tras la limpieza, la siguiente petición debe permitirse como nueva
         assertThatCode(() -> rateLimiterService.checkIdentifierRateLimit("test@example.com"))

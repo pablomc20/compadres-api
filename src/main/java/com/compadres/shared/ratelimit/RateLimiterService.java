@@ -160,22 +160,33 @@ public class RateLimiterService {
         long hourCutoff = now - ONE_HOUR_MILLIS;
         long minuteCutoff = now - ONE_MINUTE_MILLIS;
 
-        identifierTrackers.entrySet().removeIf(entry -> {
-            IdentifierTracker tracker = entry.getValue();
-            synchronized (tracker) {
-                return (now - tracker.lastRequestTimestamp > ONE_HOUR_MILLIS) && tracker.attemptTimestamps.isEmpty();
-            }
-        });
+        for (String key : identifierTrackers.keySet()) {
+            identifierTrackers.computeIfPresent(key, (k, tracker) -> {
+                while (!tracker.attemptTimestamps.isEmpty() && tracker.attemptTimestamps.peekFirst() < hourCutoff) {
+                    tracker.attemptTimestamps.pollFirst();
+                }
+                return ((now - tracker.lastRequestTimestamp > ONE_HOUR_MILLIS) && tracker.attemptTimestamps.isEmpty())
+                        ? null
+                        : tracker;
+            });
+        }
 
-        ipTrackers.entrySet().removeIf(entry -> {
-            Deque<Long> deque = entry.getValue();
-            synchronized (deque) {
+        for (String key : ipTrackers.keySet()) {
+            ipTrackers.computeIfPresent(key, (k, deque) -> {
                 while (!deque.isEmpty() && deque.peekFirst() < minuteCutoff) {
                     deque.pollFirst();
                 }
-                return deque.isEmpty();
-            }
-        });
+                return deque.isEmpty() ? null : deque;
+            });
+        }
+    }
+
+    int trackedIdentifiersCount() {
+        return identifierTrackers.size();
+    }
+
+    int trackedIpsCount() {
+        return ipTrackers.size();
     }
 
     public void clear() {
