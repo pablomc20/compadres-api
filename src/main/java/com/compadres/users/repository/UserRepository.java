@@ -112,11 +112,18 @@ public class UserRepository {
                 .update();
     }
 
-    public Optional<Boolean> findIsEnabled(UUID userId) {
-        String sql = "SELECT enabled FROM users WHERE user_id = :userId AND deleted_at IS NULL";
+    /**
+     * Estado mínimo de una cuenta activa (no eliminada) necesario para decidir
+     * si quien llama puede gestionarla.
+     */
+    public record AccountState(boolean enabled, String role) {
+    }
+
+    public Optional<AccountState> findAccountState(UUID userId) {
+        String sql = "SELECT enabled, role::text AS role FROM users WHERE user_id = :userId AND deleted_at IS NULL";
         return jdbcClient.sql(sql)
                 .param("userId", userId)
-                .query(Boolean.class)
+                .query((rs, rowNum) -> new AccountState(rs.getBoolean("enabled"), rs.getString("role")))
                 .optional();
     }
 
@@ -170,7 +177,15 @@ public class UserRepository {
         return userId;
     }
 
-    public void patchUserAndDetails(
+    /**
+     * Actualiza la cuenta y sus datos de detalle.
+     * <p>
+     * Si {@code allowStaffTarget} es {@code false}, solo se modifican cuentas con rol
+     * {@code CLIENT} (guardia en SQL como defensa en profundidad frente a condiciones de carrera).
+     *
+     * @return número de filas de {@code users} actualizadas (0 si la cuenta no existe o no es gestionable)
+     */
+    public int patchUserAndDetails(
             UUID userId,
             String email,
             String encodedPassword,
@@ -178,7 +193,8 @@ public class UserRepository {
             String legalRepresentative,
             String taxId,
             String personType,
-            String legalName) {
+            String legalName,
+            boolean allowStaffTarget) {
 
         String updateUserSql = """
                 UPDATE users
@@ -186,13 +202,20 @@ public class UserRepository {
                     password = COALESCE(:password, password),
                     updated_at = NOW()
                 WHERE user_id = :userId
+                  AND deleted_at IS NULL
+                  AND (:allowStaff OR role = 'CLIENT')
                 """;
 
-        jdbcClient.sql(updateUserSql)
+        int updated = jdbcClient.sql(updateUserSql)
                 .param("email", email)
                 .param("password", encodedPassword)
                 .param("userId", userId)
+                .param("allowStaff", allowStaffTarget)
                 .update();
+
+        if (updated == 0) {
+            return 0;
+        }
 
         String updateDetailsSql = """
                 UPDATE user_details
@@ -202,6 +225,11 @@ public class UserRepository {
                     person_type = COALESCE(CAST(:personType AS legal_person_type), person_type),
                     legal_name = COALESCE(:legalName, legal_name)
                 WHERE user_id = :userId
+                  AND EXISTS (
+                      SELECT 1 FROM users u
+                      WHERE u.user_id = :userId
+                        AND (:allowStaff OR u.role = 'CLIENT')
+                  )
                 """;
 
         jdbcClient.sql(updateDetailsSql)
@@ -211,10 +239,17 @@ public class UserRepository {
                 .param("personType", personType)
                 .param("legalName", legalName)
                 .param("userId", userId)
+                .param("allowStaff", allowStaffTarget)
                 .update();
+
+        return updated;
     }
 
-    public int softDeleteUser(UUID userId) {
+    /**
+     * Baja lógica de una cuenta. Si {@code allowStaffTarget} es {@code false},
+     * solo se pueden dar de baja cuentas con rol {@code CLIENT}.
+     */
+    public int softDeleteUser(UUID userId, boolean allowStaffTarget) {
         String sql = """
                 UPDATE users
                 SET enabled = FALSE,
@@ -222,9 +257,11 @@ public class UserRepository {
                     updated_at = NOW()
                 WHERE user_id = :userId
                   AND deleted_at IS NULL
+                  AND (:allowStaff OR role = 'CLIENT')
                 """;
         return jdbcClient.sql(sql)
                 .param("userId", userId)
+                .param("allowStaff", allowStaffTarget)
                 .update();
     }
 

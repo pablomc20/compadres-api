@@ -2,6 +2,10 @@ package com.compadres.users.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -225,6 +229,139 @@ class UserServiceSecurityTest {
                 .as("UserService.%s debe estar protegido con @PreAuthorize", methodName)
                 .isNotNull();
         assertThat(preAuthorize.value()).isEqualTo("hasRole('EMPLOYEE')");
+    }
+
+    // -------------------------------------------------------------------------
+    // Gestión de cuentas del personal: EMPLOYEE solo gestiona CLIENT; ADMIN gestiona a todos
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("Un EMPLOYEE puede modificar la cuenta de un CLIENTE")
+    void employeeCanPatchClient() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(false, "CLIENT")));
+        when(passwordEncoder.encode("NuevaClave123")).thenReturn("hash");
+        when(userRepository.patchUserAndDetails(eq(targetId), any(), eq("hash"), any(), any(), any(), any(), any(), eq(false)))
+                .thenReturn(1);
+
+        userService.patchUser(targetId.toString(), PatchUserRequest.builder().password("NuevaClave123").build());
+
+        verify(userRepository).patchUserAndDetails(eq(targetId), any(), eq("hash"), any(), any(), any(), any(), any(), eq(false));
+    }
+
+    @Test
+    @DisplayName("Un EMPLOYEE no puede modificar la contraseña de un ADMIN")
+    void employeeCannotPatchAdmin() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "ADMIN")));
+
+        assertThatThrownBy(() -> userService.patchUser(targetId.toString(),
+                PatchUserRequest.builder().password("Hackeada123").build()))
+                .isInstanceOf(ForbiddenException.class);
+
+        verify(userRepository, never()).patchUserAndDetails(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("Un EMPLOYEE no puede modificar la cuenta de otro EMPLOYEE")
+    void employeeCannotPatchEmployee() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "EMPLOYEE")));
+
+        assertThatThrownBy(() -> userService.patchUser(targetId.toString(),
+                PatchUserRequest.builder().phone("5512345678").build()))
+                .isInstanceOf(ForbiddenException.class);
+
+        verify(userRepository, never()).patchUserAndDetails(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("Un ADMIN sí puede modificar la cuenta de un EMPLOYEE")
+    void adminCanPatchEmployee() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(adminPrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "EMPLOYEE")));
+        when(userRepository.patchUserAndDetails(eq(targetId), any(), any(), eq("5512345678"), any(), any(), any(), any(), eq(true)))
+                .thenReturn(1);
+
+        userService.patchUser(targetId.toString(), PatchUserRequest.builder().phone("5512345678").build());
+
+        verify(userRepository).patchUserAndDetails(eq(targetId), any(), any(), eq("5512345678"), any(), any(), any(), any(), eq(true));
+    }
+
+    @Test
+    @DisplayName("Si la guardia SQL no actualiza filas (carrera de rol), patchUser responde 403")
+    void patchUserForbiddenWhenSqlGuardBlocks() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(false, "CLIENT")));
+        when(userRepository.patchUserAndDetails(eq(targetId), any(), any(), any(), any(), any(), any(), any(), eq(false)))
+                .thenReturn(0);
+
+        assertThatThrownBy(() -> userService.patchUser(targetId.toString(),
+                PatchUserRequest.builder().phone("5512345678").build()))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("Un EMPLOYEE puede dar de baja a un CLIENTE")
+    void employeeCanDeleteClient() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "CLIENT")));
+        when(userRepository.softDeleteUser(targetId, false)).thenReturn(1);
+
+        userService.deleteUser(targetId.toString());
+
+        verify(userRepository).softDeleteUser(targetId, false);
+    }
+
+    @Test
+    @DisplayName("Un EMPLOYEE no puede dar de baja a un ADMIN")
+    void employeeCannotDeleteAdmin() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "ADMIN")));
+
+        assertThatThrownBy(() -> userService.deleteUser(targetId.toString()))
+                .isInstanceOf(ForbiddenException.class);
+
+        verify(userRepository, never()).softDeleteUser(any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("Un ADMIN sí puede dar de baja a un EMPLOYEE")
+    void adminCanDeleteEmployee() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(adminPrincipal());
+        when(userRepository.findAccountState(targetId))
+                .thenReturn(Optional.of(new UserRepository.AccountState(true, "EMPLOYEE")));
+        when(userRepository.softDeleteUser(targetId, true)).thenReturn(1);
+
+        userService.deleteUser(targetId.toString());
+
+        verify(userRepository).softDeleteUser(targetId, true);
+    }
+
+    @Test
+    @DisplayName("Dar de baja una cuenta inexistente responde 404")
+    void deleteUnknownUserReturnsNotFound() {
+        UUID targetId = UUID.randomUUID();
+        authenticateAs(employeePrincipal());
+        when(userRepository.findAccountState(targetId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.deleteUser(targetId.toString()))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     private void authenticateAs(UserPrincipal principal) {

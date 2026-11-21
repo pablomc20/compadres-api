@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import com.compadres.shared.exception.DataValidationException;
+import com.compadres.shared.exception.ForbiddenException;
 import com.compadres.shared.exception.ResourceNotFoundException;
 import com.compadres.shared.security.UserAccessGuard;
 import com.compadres.users.dto.AddressRequest;
@@ -80,11 +81,12 @@ public class UserService {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public UserIdResponse patchUser(String rawId, PatchUserRequest request) {
         UUID userId = parseUuid(rawId, "ID de usuario inválido");
-        Boolean isEnabled = userRepository.findIsEnabled(userId)
+        UserRepository.AccountState account = userRepository.findAccountState(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawId));
+        userAccessGuard.requireCanManageUser(account.role());
 
         String email = normalizeNullable(request.email());
-        if (Boolean.TRUE.equals(isEnabled) && email != null) {
+        if (account.enabled() && email != null) {
             log.info("El correo del usuario {} no puede sobrescribirse porque la cuenta ya está habilitada", userId);
             throw new DataValidationException("El correo electrónico no puede actualizarse porque el usuario ya está habilitado.");
         }
@@ -97,7 +99,7 @@ public class UserService {
         String personType = resolvePersonType(request.personType());
 
         try {
-            userRepository.patchUserAndDetails(
+            int updated = userRepository.patchUserAndDetails(
                     userId,
                     email,
                     encodedPassword,
@@ -105,7 +107,11 @@ public class UserService {
                     normalizeNullable(request.legalRepresentative()),
                     normalizeNullable(request.taxId()),
                     personType,
-                    normalizeNullable(request.legalName()));
+                    normalizeNullable(request.legalName()),
+                    userAccessGuard.isAdmin());
+            if (updated == 0) {
+                throw new ForbiddenException(UserAccessGuard.MANAGE_STAFF_FORBIDDEN_MESSAGE);
+            }
             return new UserIdResponse(userId.toString());
         } catch (DuplicateKeyException ex) {
             throw new DataValidationException("El correo electrónico o teléfono ya está registrado por otro usuario.");
@@ -116,9 +122,13 @@ public class UserService {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteUser(String rawId) {
         UUID userId = parseUuid(rawId, "ID de usuario inválido");
-        int updated = userRepository.softDeleteUser(userId);
+        UserRepository.AccountState account = userRepository.findAccountState(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + rawId));
+        userAccessGuard.requireCanManageUser(account.role());
+
+        int updated = userRepository.softDeleteUser(userId, userAccessGuard.isAdmin());
         if (updated == 0) {
-            throw new ResourceNotFoundException("Usuario no encontrado: " + rawId);
+            throw new ForbiddenException(UserAccessGuard.MANAGE_STAFF_FORBIDDEN_MESSAGE);
         }
     }
 

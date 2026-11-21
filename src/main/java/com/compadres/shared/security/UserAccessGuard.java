@@ -17,14 +17,38 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserAccessGuard {
 
+    public static final String MANAGE_STAFF_FORBIDDEN_MESSAGE =
+            "No cuenta con los permisos necesarios para modificar una cuenta del personal.";
+
     public boolean isEmployee() {
         UserPrincipal principal = currentPrincipal();
         return principal != null && principal.isEmployee();
     }
 
+    public boolean isAdmin() {
+        UserPrincipal principal = currentPrincipal();
+        return principal != null && principal.isAdmin();
+    }
+
+    /**
+     * El personal ({@code EMPLOYEE}) solo gestiona cuentas de clientes; modificar o dar de baja
+     * cuentas del personal ({@code EMPLOYEE}/{@code ADMIN}) es exclusivo de {@code ADMIN}.
+     */
+    public void requireCanManageUser(String targetRole) {
+        if ("CLIENT".equalsIgnoreCase(targetRole) || isAdmin()) {
+            return;
+        }
+        throw new ForbiddenException(MANAGE_STAFF_FORBIDDEN_MESSAGE);
+    }
+
     public boolean isOwner(UUID userId) {
         UserPrincipal principal = currentPrincipal();
         return principal != null && userId.equals(principal.userId());
+    }
+
+    public UUID currentUserId() {
+        UserPrincipal principal = currentPrincipal();
+        return principal != null ? principal.userId() : null;
     }
 
     /**
