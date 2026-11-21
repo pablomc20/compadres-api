@@ -119,6 +119,58 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("register: rechaza reutilizar la cuenta de un ADMIN (toma de cuenta por teléfono)")
+    void registerRejectsAdminAccountTakeover() {
+        when(authUserRepository.findByPhone("5512345678"))
+                .thenReturn(Optional.of(principalWithRole(UUID.randomUUID(), true, "ADMIN")));
+
+        assertThatThrownBy(() -> authService.register(REQUEST))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageContaining("El correo o teléfono ya está en uso por otro usuario.");
+
+        verify(authUserRepository, never()).activateExistingUser(any(), any(), any(), any(), any());
+        verify(authUserRepository, never()).createUserWithDetails(any(), any(), any(), anyBoolean(), any(), any());
+    }
+
+    @Test
+    @DisplayName("register: rechaza reutilizar la cuenta de un EMPLOYEE")
+    void registerRejectsEmployeeAccount() {
+        when(authUserRepository.findByPhone("5512345678"))
+                .thenReturn(Optional.of(principalWithRole(UUID.randomUUID(), false, "EMPLOYEE")));
+
+        assertThatThrownBy(() -> authService.register(REQUEST))
+                .isInstanceOf(DataValidationException.class);
+
+        verify(authUserRepository, never()).activateExistingUser(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("register: rechaza re-registrar un CLIENTE que ya está activo")
+    void registerRejectsAlreadyEnabledClient() {
+        when(authUserRepository.findByPhone("5512345678"))
+                .thenReturn(Optional.of(principal(UUID.randomUUID(), true)));
+
+        assertThatThrownBy(() -> authService.register(REQUEST))
+                .isInstanceOf(DataValidationException.class);
+
+        verify(authUserRepository, never()).activateExistingUser(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("register: si la guardia SQL bloquea la activación (carrera), responde 400 genérico")
+    void registerRejectsWhenSqlGuardBlocksActivation() {
+        UUID existingId = UUID.randomUUID();
+        when(passwordEncoder.encode("password123")).thenReturn("hashed");
+        when(authUserRepository.findByPhone("5512345678")).thenReturn(Optional.of(principal(existingId, false)));
+        when(authUserRepository.activateExistingUser(any(), any(), any(), any(), any()))
+                .thenThrow(new DuplicateKeyException("La cuenta ya no es reutilizable para registro"));
+
+        assertThatThrownBy(() -> authService.register(REQUEST))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageContaining("El correo o teléfono ya está en uso por otro usuario.");
+    }
+
+    @Test
     @DisplayName("signup: reutiliza la cuenta pre-registrada con projectId válido y la activa sin emitir token directo")
     void signupReusesPreRegisteredAccountAndEnablesIt() {
         UUID existingId = UUID.randomUUID();
@@ -328,12 +380,16 @@ class AuthServiceTest {
     }
 
     private UserPrincipal principal(UUID userId, boolean enabled) {
+        return principalWithRole(userId, enabled, "CLIENT");
+    }
+
+    private UserPrincipal principalWithRole(UUID userId, boolean enabled, String role) {
         return new UserPrincipal(
                 userId,
                 "cliente@example.com",
                 "hashed",
                 enabled,
-                "CLIENT",
+                role,
                 UUID.randomUUID(),
                 "Cliente Nuevo",
                 "5512345678",

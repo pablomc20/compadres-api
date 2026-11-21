@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.compadres.shared.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -127,10 +128,15 @@ public class AuthUserRepository {
     }
 
     /**
-     * Activa una cuenta existente (pre-registrada o pendiente de auto-registro).
+     * Activa una cuenta cliente pre-registrada que aún no está habilitada.
      * <p>
      * Conserva la contraseña si el usuario ya la había establecido (por ejemplo, cuando el
      * cliente se auto-registró por su cuenta) y solo la escribe si estaba vacía.
+     * <p>
+     * La guardia SQL ({@code role = 'CLIENT' AND enabled = FALSE}) impide sobrescribir cuentas
+     * del personal o cuentas ya activas, incluso ante condiciones de carrera.
+     *
+     * @throws DuplicateKeyException si la cuenta ya no es reutilizable para registro
      */
     public UserPrincipal activateExistingUser(
             UUID userId,
@@ -146,13 +152,20 @@ public class AuthUserRepository {
                     enabled = TRUE,
                     updated_at = NOW()
                 WHERE user_id = :userId
+                  AND role = 'CLIENT'
+                  AND enabled = FALSE
+                  AND deleted_at IS NULL
                 """;
 
-        jdbcClient.sql(updateUserSql)
+        int updated = jdbcClient.sql(updateUserSql)
                 .param("email", email)
                 .param("password", encodedPassword)
                 .param("userId", userId)
                 .update();
+
+        if (updated == 0) {
+            throw new DuplicateKeyException("La cuenta ya no es reutilizable para registro");
+        }
 
         String updateDetailsSql = """
                 UPDATE user_details

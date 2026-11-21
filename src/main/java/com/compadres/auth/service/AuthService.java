@@ -89,6 +89,12 @@ public class AuthService {
         requireIdentifier(email, phone);
 
         UserPrincipal existingUser = findAccountForRegistration(email, phone);
+        // Solo se reutiliza un cliente pre-registrado aún inactivo: nunca cuentas del personal
+        // ni cuentas ya activas (evita la toma de cuentas sobrescribiendo su correo).
+        if (existingUser != null
+                && (!CLIENT_ROLE.equalsIgnoreCase(existingUser.role()) || existingUser.isEnabled())) {
+            throw new DataValidationException("El correo o teléfono ya está en uso por otro usuario.");
+        }
         String encodedPassword = passwordEncoder.encode(request.password());
         String legalRepresentative = request.name().trim();
 
