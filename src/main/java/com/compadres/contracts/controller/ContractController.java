@@ -45,7 +45,7 @@ public class ContractController {
     @PatchMapping("/{contractId}")
     public ResponseEntity<ContractResponse> patchContract(
             @PathVariable UUID contractId,
-            @RequestBody PatchContractRequest request) {
+            @Valid @RequestBody PatchContractRequest request) {
         return ResponseEntity.ok(contractService.patchContract(contractId, request));
     }
 

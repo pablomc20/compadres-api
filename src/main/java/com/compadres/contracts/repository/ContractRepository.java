@@ -116,7 +116,7 @@ public class ContractRepository {
         StringBuilder sql = new StringBuilder("UPDATE contracts SET updated_at = NOW()");
 
         if (patch.status() != null && !patch.status().isBlank()) {
-            sql.append(", status = '").append(patch.status().toUpperCase()).append("'::contract_status");
+            sql.append(", status = CAST(:status AS contract_status)");
         }
         if (patch.fileUrl() != null) {
             sql.append(", file_url = :fileUrl");
@@ -137,6 +137,9 @@ public class ContractRepository {
         sql.append(" WHERE contract_id = :contractId");
 
         var query = jdbcClient.sql(sql.toString()).param("contractId", contractId);
+        if (patch.status() != null && !patch.status().isBlank()) {
+            query = query.param("status", patch.status().trim().toUpperCase(java.util.Locale.ROOT));
+        }
         if (patch.fileUrl() != null) query = query.param("fileUrl", patch.fileUrl());
         if (patch.finalAmount() != null) query = query.param("finalAmount", patch.finalAmount());
         if (patch.numberPayments() != null) query = query.param("numberPayments", patch.numberPayments());
