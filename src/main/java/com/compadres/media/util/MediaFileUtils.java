@@ -71,4 +71,28 @@ public final class MediaFileUtils {
 
         return filenameWithVariant;
     }
+
+    /**
+     * Extrae el nombre base ({@code images.filename}) a partir del nombre con variante y extensión
+     * (p. ej. {@code image-1700000-abcd1234_med.jpg} -&gt; {@code image-1700000-abcd1234}).
+     * Devuelve {@code null} si el nombre contiene secuencias de salto de ruta o no incluye una variante válida.
+     */
+    public static String extractBaseFilename(String filenameWithVariant) {
+        if (filenameWithVariant == null || filenameWithVariant.isBlank()) {
+            return null;
+        }
+        if (filenameWithVariant.contains("..")
+                || filenameWithVariant.contains("/")
+                || filenameWithVariant.contains("\\")) {
+            return null;
+        }
+        int dotIndex = filenameWithVariant.lastIndexOf('.');
+        String withoutExt = dotIndex > 0 ? filenameWithVariant.substring(0, dotIndex) : filenameWithVariant;
+        for (String suffix : new String[]{"_orig", "_med", "_thumb"}) {
+            if (withoutExt.endsWith(suffix) && withoutExt.length() > suffix.length()) {
+                return withoutExt.substring(0, withoutExt.length() - suffix.length());
+            }
+        }
+        return null;
+    }
 }

@@ -69,10 +69,13 @@ public class MediaController {
     @GetMapping({"/images/file/{filename}", "/file/{filename}"})
     public ResponseEntity<byte[]> getImageFile(@PathVariable String filename) {
         ImageRenderResponse render = mediaService.getImageFile(filename);
+        String cacheControl = render.publicCacheable()
+                ? "public, max-age=86400"
+                : "private, no-store";
 
         return ResponseEntity.ok()
                 .contentType(Objects.requireNonNull(render.mediaType()))
-                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .header(HttpHeaders.CACHE_CONTROL, cacheControl)
                 .body(render.data());
     }
 }

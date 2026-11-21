@@ -108,4 +108,75 @@ public class MediaRepository {
                 .query(Boolean.class)
                 .single());
     }
+
+    public record ImageAccessRule(
+            boolean exists,
+            boolean publicPortfolio,
+            boolean clientShareable,
+            boolean accessibleByClient
+    ) {
+    }
+
+    /**
+     * Evalúa en una sola consulta:
+     * <ul>
+     *   <li>{@code publicPortfolio}: imagen {@code PUBLIC} en un proyecto {@code DELIVERED} y {@code visible_in_portfolio = TRUE} (cacheable públicamente).</li>
+     *   <li>{@code clientShareable}: imagen con visibilidad {@code CLIENT} o {@code PUBLIC} vinculada a un proyecto (visible en el enlace compartible {@code GET /public/project/{id}} sin token, pero con caché privado).</li>
+     *   <li>{@code accessibleByClient}: el cliente autenticado es titular de su firma digital ({@code SIGNED}) o cliente del proyecto.</li>
+     * </ul>
+     * Las imágenes {@code PRIVATE}, las firmas digitales {@code SIGNED} y las imágenes no vinculadas quedan protegidas.
+     */
+    public Optional<ImageAccessRule> findAccessRuleByFilename(String baseFilename, UUID callerUserId) {
+        String sql = """
+                SELECT
+                    TRUE AS exists,
+                    EXISTS (
+                        SELECT 1
+                        FROM project_images pi
+                        INNER JOIN projects p ON p.project_id = pi.project_id
+                        WHERE pi.image_id = i.image_id
+                          AND pi.visibility = 'PUBLIC'::image_visibility
+                          AND p.status = 'DELIVERED'::project_status
+                          AND p.visible_in_portfolio = TRUE
+                    ) AS public_portfolio,
+                    EXISTS (
+                        SELECT 1
+                        FROM project_images pi
+                        WHERE pi.image_id = i.image_id
+                          AND pi.visibility IN ('CLIENT'::image_visibility, 'PUBLIC'::image_visibility)
+                    ) AS client_shareable,
+                    (
+                        CAST(:callerUserId AS UUID) IS NOT NULL
+                        AND (
+                            EXISTS (
+                                SELECT 1
+                                FROM user_details ud
+                                WHERE ud.signature_image_id = i.image_id
+                                  AND ud.user_id = CAST(:callerUserId AS UUID)
+                            )
+                            OR EXISTS (
+                                SELECT 1
+                                FROM project_images pi
+                                INNER JOIN projects p ON p.project_id = pi.project_id
+                                WHERE pi.image_id = i.image_id
+                                  AND p.user_client = CAST(:callerUserId AS UUID)
+                                  AND pi.visibility IN ('CLIENT'::image_visibility, 'PUBLIC'::image_visibility)
+                            )
+                        )
+                    ) AS accessible_by_client
+                FROM images i
+                WHERE i.filename = :baseFilename
+                """;
+
+        return jdbcClient.sql(sql)
+                .param("baseFilename", baseFilename)
+                .param("callerUserId", callerUserId)
+                .query((rs, rowNum) -> new ImageAccessRule(
+                        rs.getBoolean("exists"),
+                        rs.getBoolean("public_portfolio"),
+                        rs.getBoolean("client_shareable"),
+                        rs.getBoolean("accessible_by_client")
+                ))
+                .optional();
+    }
 }

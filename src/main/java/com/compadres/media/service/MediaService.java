@@ -12,9 +12,12 @@ import com.compadres.media.dto.ImageResponse;
 import com.compadres.media.dto.ImageUploadResponse;
 import com.compadres.media.repository.MediaRepository;
 import com.compadres.media.util.MediaFileUtils;
+import com.compadres.shared.exception.AuthenticationException;
 import com.compadres.shared.exception.DataValidationException;
+import com.compadres.shared.exception.ForbiddenException;
 import com.compadres.shared.exception.InternalServerException;
 import com.compadres.shared.exception.ResourceNotFoundException;
+import com.compadres.shared.security.UserAccessGuard;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +33,7 @@ public class MediaService {
 
     private final MediaRepository mediaRepository;
     private final MediaStorageService mediaStorageService;
+    private final UserAccessGuard userAccessGuard;
 
     @PreAuthorize("hasRole('EMPLOYEE')")
     public ImageUploadResponse uploadImages(List<MultipartFile> files) {
@@ -123,8 +127,30 @@ public class MediaService {
     }
 
     public ImageRenderResponse getImageFile(String filenameWithVariant) {
+        String baseFilename = MediaFileUtils.extractBaseFilename(filenameWithVariant);
+        if (baseFilename == null) {
+            throw new ResourceNotFoundException("Recurso no encontrado: " + filenameWithVariant);
+        }
+
+        UUID callerUserId = userAccessGuard.currentUserId();
+        MediaRepository.ImageAccessRule accessRule = mediaRepository
+                .findAccessRuleByFilename(baseFilename, callerUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recurso no encontrado: " + filenameWithVariant));
+
+        boolean isPublicPortfolio = accessRule.publicPortfolio();
+        boolean isUnauthenticatedAllowed = isPublicPortfolio || accessRule.clientShareable();
+        if (!isUnauthenticatedAllowed) {
+            if (callerUserId == null) {
+                throw AuthenticationException.unauthorized();
+            }
+            if (!userAccessGuard.isEmployee() && !accessRule.accessibleByClient()) {
+                throw new ForbiddenException("No cuenta con los permisos necesarios para acceder a esta imagen.");
+            }
+        }
+
         String objectKey = MediaFileUtils.resolveMinioObjectName(filenameWithVariant);
-        return mediaStorageService.downloadFile(objectKey);
+        ImageRenderResponse downloaded = mediaStorageService.downloadFile(objectKey);
+        return new ImageRenderResponse(downloaded.data(), downloaded.mediaType(), isPublicPortfolio);
     }
 
     public boolean existsById(UUID id) {

@@ -4,6 +4,11 @@ import org.springframework.http.MediaType;
 
 public record ImageRenderResponse(
         byte[] data,
-        MediaType mediaType
+        MediaType mediaType,
+        boolean publicCacheable
 ) {
+
+    public ImageRenderResponse(byte[] data, MediaType mediaType) {
+        this(data, mediaType, false);
+    }
 }
