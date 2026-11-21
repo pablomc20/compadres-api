@@ -248,12 +248,16 @@ public class ProjectService {
         return projectUserRepository.findProjectsByClient(clientId, filterType);
     }
 
+    private static final int MAX_PUBLIC_PAGE_SIZE = 50;
+
     public PublicProjectPageResponse getPublicProjects(int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = size <= 0 ? 10 : Math.min(size, MAX_PUBLIC_PAGE_SIZE);
         long total = projectRepository.countPublicProjects();
-        long offset = (long) page * size;
-        List<PublicProjectResponse> content = projectRepository.getPublicProjects(size, offset);
-        int totalPages = size > 0 ? (int) Math.ceil((double) total / size) : 0;
-        return new PublicProjectPageResponse(content, page, size, total, totalPages);
+        long offset = (long) safePage * safeSize;
+        List<PublicProjectResponse> content = projectRepository.getPublicProjects(safeSize, offset);
+        int totalPages = (int) Math.ceil((double) total / safeSize);
+        return new PublicProjectPageResponse(content, safePage, safeSize, total, totalPages);
     }
 
     /**

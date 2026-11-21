@@ -344,7 +344,6 @@ public class ProjectRepository {
         String sql = PUBLIC_PROJECT_SELECT 
             + " p.status = 'DELIVERED'::project_status AND p.visible_in_portfolio = TRUE ORDER BY p.created_at DESC LIMIT :limit OFFSET :offset";
 
-        System.out.println("SQL: " + sql);
         return jdbcClient.sql(sql)
                 .param("limit", limit)
                 .param("offset", offset)
@@ -354,13 +353,12 @@ public class ProjectRepository {
     }
 
     /**
-     * Detalle público de un proyecto: sin contrato, sin pagos y sin datos de los usuarios.
+     * Detalle público de un proyecto (enlace compartible por UUID para consultar estatus y avance
+     * sin obligar al cliente a registrarse): sin contrato, sin pagos y sin datos de los usuarios.
      */
     public Optional<PublicProjectResponse> findPublicProject(UUID projectId) {
         String typeImage = "CLIENT";
         String sql = PUBLIC_PROJECT_SELECT + " p.project_id = :projectId";
-
-        System.out.println("SQL: " + sql);
 
         return jdbcClient.sql(sql)
                 .param("projectId", projectId)
