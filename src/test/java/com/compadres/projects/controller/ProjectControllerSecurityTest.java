@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +19,7 @@ import com.compadres.projects.dto.DetailsClientResponse;
 import com.compadres.projects.dto.ProjectImageRequest;
 import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectStatusResponse;
+import com.compadres.projects.dto.ReorderPortfolioImagesRequest;
 import com.compadres.projects.service.ProjectService;
 import com.compadres.shared.exception.GlobalExceptionHandler;
 import com.compadres.shared.security.JwtAuthenticationFilter;
@@ -151,6 +153,44 @@ class ProjectControllerSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(imageRequest())))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("PUT /projects/images/{projectId}/portfolio/order con token de CLIENTE debe retornar 403 Forbidden")
+    void shouldRejectReorderPortfolioImagesWithClientToken() throws Exception {
+        authenticateWith("valid.client.token", "cliente@compadres.com", clientPrincipal());
+        ReorderPortfolioImagesRequest reorderRequest = new ReorderPortfolioImagesRequest(
+                List.of(UUID.randomUUID(), UUID.randomUUID()));
+
+        mockMvc.perform(put("/projects/images/{projectId}/portfolio/order", UUID.randomUUID())
+                        .header("Authorization", "Bearer valid.client.token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reorderRequest)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+    }
+
+    @Test
+    @DisplayName("PUT /projects/images/{projectId}/portfolio/order con token de EMPLOYEE debe retornar 200 OK con lista ordenada")
+    void shouldAllowReorderPortfolioImagesWithEmployeeToken() throws Exception {
+        authenticateWith("valid.employee.token", "admin@compadres.com", employeePrincipal());
+        UUID img1 = UUID.randomUUID();
+        UUID img2 = UUID.randomUUID();
+        ReorderPortfolioImagesRequest reorderRequest = new ReorderPortfolioImagesRequest(List.of(img2, img1));
+        when(projectService.reorderPortfolioImages(any(UUID.class), any(ReorderPortfolioImagesRequest.class)))
+                .thenReturn(List.of(
+                        new ProjectImageResponse(img2, "portada.jpg", ".jpg", "image/jpeg", "PUBLIC", 1),
+                        new ProjectImageResponse(img1, "detalle.jpg", ".jpg", "image/jpeg", "PUBLIC", 2)
+                ));
+
+        mockMvc.perform(put("/projects/images/{projectId}/portfolio/order", UUID.randomUUID())
+                        .header("Authorization", "Bearer valid.employee.token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reorderRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].displayOrder").value(1))
+                .andExpect(jsonPath("$[1].displayOrder").value(2));
     }
 
     @Test

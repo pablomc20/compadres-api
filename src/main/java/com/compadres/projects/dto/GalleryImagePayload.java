@@ -10,6 +10,18 @@ public record GalleryImagePayload(
         long size,
         String mimeType,
         String type,
-        String visibility
+        String visibility,
+        Integer displayOrder
 ) {
+    public GalleryImagePayload(
+            UUID id,
+            String filePath,
+            String medPath,
+            String thumbPath,
+            long size,
+            String mimeType,
+            String type,
+            String visibility) {
+        this(id, filePath, medPath, thumbPath, size, mimeType, type, visibility, null);
+    }
 }

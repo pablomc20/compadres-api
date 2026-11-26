@@ -3,7 +3,8 @@
 -- Esquema DDL consolidado y datos semilla base para Compadres API
 -- Integra migraciones: V1 (Init), V2 (Seeds Catálogos), V3 (Seeds Colores),
 --                      V4 (Rol ADMIN), V5 (Password Reset Tokens),
---                      V6 (Email Verification Tokens), V7 (Firma de Usuarios)
+--                      V6 (Email Verification Tokens), V7 (Firma de Usuarios),
+--                      V8 (Orden de imágenes PORTAFOLIO en project_images)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -14,6 +15,7 @@ DROP INDEX IF EXISTS idx_status_log_project_date;
 DROP INDEX IF EXISTS idx_payments_project;
 DROP INDEX IF EXISTS idx_contracts_project;
 DROP INDEX IF EXISTS idx_requests_project;
+DROP INDEX IF EXISTS idx_project_images_project_type_order;
 DROP INDEX IF EXISTS idx_project_images_visibility;
 DROP INDEX IF EXISTS idx_project_images_type;
 DROP INDEX IF EXISTS idx_projects_employee_status;
@@ -237,6 +239,7 @@ CREATE TABLE project_images (
     project_image_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     type image_type NOT NULL DEFAULT 'INITIAL',
     visibility image_visibility NOT NULL DEFAULT 'PRIVATE',
+    display_order INTEGER DEFAULT NULL,
     project_id UUID NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
     image_id UUID NOT NULL REFERENCES images(image_id) ON DELETE CASCADE,
     CONSTRAINT uq_project_images UNIQUE (project_id, image_id)
@@ -332,6 +335,38 @@ CREATE INDEX idx_projects_employee_status ON projects(user_employee, status);
 
 CREATE INDEX idx_project_images_type ON project_images(type);
 CREATE INDEX idx_project_images_visibility ON project_images(visibility);
+CREATE INDEX idx_project_images_project_type_order ON project_images(project_id, type, display_order);
+
+CREATE OR REPLACE FUNCTION fn_reindex_portfolio_images()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF (TG_OP = 'DELETE' AND OLD.type = 'PORTAFOLIO'::image_type)
+       OR (TG_OP = 'UPDATE' AND OLD.type = 'PORTAFOLIO'::image_type AND NEW.type <> 'PORTAFOLIO'::image_type) THEN
+        WITH ordered AS (
+            SELECT project_image_id,
+                   ROW_NUMBER() OVER (
+                       ORDER BY display_order ASC NULLS LAST, project_image_id ASC
+                   ) AS new_order
+            FROM project_images
+            WHERE project_id = OLD.project_id
+              AND type = 'PORTAFOLIO'::image_type
+        )
+        UPDATE project_images pi
+        SET display_order = o.new_order
+        FROM ordered o
+        WHERE pi.project_image_id = o.project_image_id
+          AND pi.display_order IS DISTINCT FROM o.new_order;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_reindex_portfolio_images ON project_images;
+
+CREATE TRIGGER trg_reindex_portfolio_images
+    AFTER DELETE OR UPDATE OF type ON project_images
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_reindex_portfolio_images();
 
 CREATE INDEX idx_requests_project ON requests(project_id);
 CREATE INDEX idx_contracts_project ON contracts(project_id);

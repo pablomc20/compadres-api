@@ -11,9 +11,13 @@ import com.compadres.projects.dto.ContractPayload;
 import com.compadres.projects.dto.CreateProjectRequest;
 import com.compadres.projects.dto.CreateProjectResponse;
 import com.compadres.projects.dto.ProjectClientNotificationInfo;
+import com.compadres.projects.dto.ProjectImageRequest;
+import com.compadres.projects.dto.ProjectImageResponse;
 import com.compadres.projects.dto.ProjectStatusInfo;
 import com.compadres.projects.dto.PublicProjectResponse;
+import com.compadres.projects.dto.ReorderPortfolioImagesRequest;
 import com.compadres.projects.dto.StatusPayload;
+import com.compadres.projects.model.ProjectOwner;
 import com.compadres.projects.repository.ProjectRepository;
 import com.compadres.projects.repository.ProjectStatusRepository;
 import com.compadres.projects.repository.ProjectUserRepository;
@@ -314,5 +318,103 @@ class ProjectServiceTest {
 
         verify(projectRepository).findPublicProject(projectId);
         verify(projectStatusRepository, never()).getStatusHistory(any());
+    }
+
+    @Test
+    @DisplayName("attachProjectImage delega al repositorio con tipo PORTAFOLIO y visibilidad normalizada")
+    void attachProjectImage_whenPortfolioType_callsRepositoryWithNormalizedValues() {
+        UUID imageId = UUID.randomUUID();
+        ProjectImageRequest request = new ProjectImageRequest(projectId, imageId, "portafolio", "public");
+
+        projectService.attachProjectImage(request);
+
+        verify(projectRepository).attachProjectImage(projectId, imageId, "PORTAFOLIO", "PUBLIC");
+    }
+
+    @Test
+    @DisplayName("reorderPortfolioImages actualiza el orden cuando la lista coincide con todas las imágenes PORTAFOLIO del proyecto")
+    void reorderPortfolioImages_whenValidOrderedList_updatesOrderAndReturnsSortedImages() {
+        UUID img1 = UUID.randomUUID();
+        UUID img2 = UUID.randomUUID();
+        UUID img3 = UUID.randomUUID();
+
+        when(projectRepository.findProjectOwner(projectId))
+                .thenReturn(Optional.of(new ProjectOwner(UUID.randomUUID(), UUID.randomUUID())));
+        when(projectRepository.findPortfolioImageIds(projectId))
+                .thenReturn(List.of(img1, img2, img3));
+
+        List<ProjectImageResponse> expectedOrdered = List.of(
+                new ProjectImageResponse(img3, "portada.jpg", ".jpg", "image/jpeg", "PUBLIC", 1),
+                new ProjectImageResponse(img1, "lateral.jpg", ".jpg", "image/jpeg", "PUBLIC", 2),
+                new ProjectImageResponse(img2, "detalle.jpg", ".jpg", "image/jpeg", "PUBLIC", 3)
+        );
+        when(projectRepository.getProjectImages(projectId, "PORTAFOLIO", true))
+                .thenReturn(expectedOrdered);
+
+        ReorderPortfolioImagesRequest request = new ReorderPortfolioImagesRequest(List.of(img3, img1, img2));
+
+        List<ProjectImageResponse> result = projectService.reorderPortfolioImages(projectId, request);
+
+        assertThat(result).hasSize(3);
+        assertThat(result.get(0).imageId()).isEqualTo(img3);
+        assertThat(result.get(0).displayOrder()).isEqualTo(1);
+        assertThat(result.get(1).imageId()).isEqualTo(img1);
+        assertThat(result.get(1).displayOrder()).isEqualTo(2);
+        assertThat(result.get(2).imageId()).isEqualTo(img2);
+        assertThat(result.get(2).displayOrder()).isEqualTo(3);
+
+        verify(projectRepository).updatePortfolioImagesOrder(projectId, List.of(img3, img1, img2));
+        verify(projectRepository).getProjectImages(projectId, "PORTAFOLIO", true);
+    }
+
+    @Test
+    @DisplayName("reorderPortfolioImages lanza DataValidationException si hay IDs duplicados en la solicitud")
+    void reorderPortfolioImages_whenDuplicateIds_throwsDataValidationException() {
+        UUID img1 = UUID.randomUUID();
+        when(projectRepository.findProjectOwner(projectId))
+                .thenReturn(Optional.of(new ProjectOwner(UUID.randomUUID(), UUID.randomUUID())));
+
+        ReorderPortfolioImagesRequest request = new ReorderPortfolioImagesRequest(List.of(img1, img1));
+
+        assertThatThrownBy(() -> projectService.reorderPortfolioImages(projectId, request))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageContaining("duplicados");
+
+        verify(projectRepository, never()).updatePortfolioImagesOrder(any(), any());
+    }
+
+    @Test
+    @DisplayName("reorderPortfolioImages lanza DataValidationException si faltan o sobran imágenes PORTAFOLIO del proyecto")
+    void reorderPortfolioImages_whenImageListDoesNotMatchExistingPortfolioImages_throwsDataValidationException() {
+        UUID img1 = UUID.randomUUID();
+        UUID img2 = UUID.randomUUID();
+        UUID foreignImg = UUID.randomUUID();
+
+        when(projectRepository.findProjectOwner(projectId))
+                .thenReturn(Optional.of(new ProjectOwner(UUID.randomUUID(), UUID.randomUUID())));
+        when(projectRepository.findPortfolioImageIds(projectId))
+                .thenReturn(List.of(img1, img2));
+
+        ReorderPortfolioImagesRequest request = new ReorderPortfolioImagesRequest(List.of(img1, foreignImg));
+
+        assertThatThrownBy(() -> projectService.reorderPortfolioImages(projectId, request))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageContaining("exactamente todas las imágenes de tipo PORTAFOLIO");
+
+        verify(projectRepository, never()).updatePortfolioImagesOrder(any(), any());
+    }
+
+    @Test
+    @DisplayName("reorderPortfolioImages lanza ResourceNotFoundException si el proyecto no existe")
+    void reorderPortfolioImages_whenProjectNotFound_throwsResourceNotFoundException() {
+        when(projectRepository.findProjectOwner(projectId)).thenReturn(Optional.empty());
+
+        ReorderPortfolioImagesRequest request = new ReorderPortfolioImagesRequest(List.of(UUID.randomUUID()));
+
+        assertThatThrownBy(() -> projectService.reorderPortfolioImages(projectId, request))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("No se encontró el proyecto con ID: " + projectId);
+
+        verify(projectRepository, never()).updatePortfolioImagesOrder(any(), any());
     }
 }

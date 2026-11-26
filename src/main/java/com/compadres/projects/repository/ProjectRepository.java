@@ -56,8 +56,14 @@ public class ProjectRepository {
                             'mimeType', i.mimetype,
                             'ext', i.ext,
                             'type', pi.type,
-                            'visibility', pi.visibility
+                            'visibility', pi.visibility,
+                            'displayOrder', pi.display_order
                         )
+                        ORDER BY
+                            CASE WHEN pi.type = 'PORTAFOLIO'::image_type THEN 0 ELSE 1 END ASC,
+                            pi.display_order ASC NULLS LAST,
+                            i.created_at ASC,
+                            i.image_id ASC
                     )
                     FROM project_images AS pi
                     INNER JOIN images AS i ON i.image_id = pi.image_id
@@ -142,18 +148,8 @@ public class ProjectRepository {
 
     public void addProjectImages(UUID projectId, List<UUID> imageIds, String type, String visibility) {
         if (imageIds == null || imageIds.isEmpty()) return;
-        String sql = """
-                INSERT INTO project_images (project_id, image_id, type, visibility)
-                VALUES (:projectId, :imageId, :type::image_type, :visibility::image_visibility)
-                ON CONFLICT (project_id, image_id) DO UPDATE SET type = EXCLUDED.type, visibility = EXCLUDED.visibility
-                """;
         for (UUID imageId : imageIds) {
-            jdbcClient.sql(sql)
-                    .param("projectId", projectId)
-                    .param("imageId", imageId)
-                    .param("type", type)
-                    .param("visibility", visibility)
-                    .update();
+            attachProjectImage(projectId, imageId, type, visibility);
         }
     }
 
@@ -437,10 +433,20 @@ public class ProjectRepository {
     }
 
     public UUID attachProjectImage(UUID projectId, UUID imageId, String type, String visibility) {
+        boolean isPortfolio = "PORTAFOLIO".equalsIgnoreCase(type);
+        Integer nextOrder = isPortfolio ? getNextPortfolioDisplayOrder(projectId) : null;
+
         String sql = """
-                INSERT INTO project_images (project_id, image_id, type, visibility)
-                VALUES (:projectId, :imageId, :type::image_type, :visibility::image_visibility)
-                ON CONFLICT (project_id, image_id) DO UPDATE SET type = EXCLUDED.type, visibility = EXCLUDED.visibility
+                INSERT INTO project_images (project_id, image_id, type, visibility, display_order)
+                VALUES (:projectId, :imageId, :type::image_type, :visibility::image_visibility, :displayOrder)
+                ON CONFLICT (project_id, image_id) DO UPDATE SET
+                    type = EXCLUDED.type,
+                    visibility = EXCLUDED.visibility,
+                    display_order = CASE
+                        WHEN EXCLUDED.type = 'PORTAFOLIO'::image_type THEN
+                            COALESCE(project_images.display_order, EXCLUDED.display_order)
+                        ELSE NULL
+                    END
                 RETURNING project_image_id
                 """;
 
@@ -449,8 +455,55 @@ public class ProjectRepository {
                 .param("imageId", imageId)
                 .param("type", type)
                 .param("visibility", visibility)
+                .param("displayOrder", nextOrder)
                 .query(UUID.class)
                 .single();
+    }
+
+    public int getNextPortfolioDisplayOrder(UUID projectId) {
+        String sql = """
+                SELECT COALESCE(MAX(display_order), 0) + 1
+                FROM project_images
+                WHERE project_id = :projectId
+                  AND type = 'PORTAFOLIO'::image_type
+                """;
+        return Optional.ofNullable(
+                jdbcClient.sql(sql)
+                        .param("projectId", projectId)
+                        .query(Integer.class)
+                        .single()
+        ).orElse(1);
+    }
+
+    public List<UUID> findPortfolioImageIds(UUID projectId) {
+        String sql = """
+                SELECT image_id
+                FROM project_images
+                WHERE project_id = :projectId
+                  AND type = 'PORTAFOLIO'::image_type
+                ORDER BY display_order ASC NULLS LAST, project_image_id ASC
+                """;
+        return jdbcClient.sql(sql)
+                .param("projectId", projectId)
+                .query(UUID.class)
+                .list();
+    }
+
+    public void updatePortfolioImagesOrder(UUID projectId, List<UUID> orderedImageIds) {
+        String sql = """
+                UPDATE project_images
+                SET display_order = :displayOrder
+                WHERE project_id = :projectId
+                  AND image_id = :imageId
+                  AND type = 'PORTAFOLIO'::image_type
+                """;
+        for (int i = 0; i < orderedImageIds.size(); i++) {
+            jdbcClient.sql(sql)
+                    .param("displayOrder", i + 1)
+                    .param("projectId", projectId)
+                    .param("imageId", orderedImageIds.get(i))
+                    .update();
+        }
     }
 
     /**
@@ -461,12 +514,19 @@ public class ProjectRepository {
      */
     public List<ProjectImageResponse> getProjectImages(UUID projectId, String type, boolean includePrivate) {
         String sql = """
-                SELECT i.image_id, i.filename, i.ext, i.mimetype, pi.visibility
+                SELECT i.image_id, i.filename, i.ext, i.mimetype, pi.visibility, pi.display_order
                 FROM images i
                 INNER JOIN project_images pi ON pi.image_id = i.image_id
                 WHERE pi.project_id = :projectId
                 """ + (type != null ? " AND pi.type = :type::image_type" : "")
-                + (includePrivate ? "" : " AND pi.visibility <> 'PRIVATE'");
+                + (includePrivate ? "" : " AND pi.visibility <> 'PRIVATE'")
+                + """
+                 ORDER BY
+                    CASE WHEN pi.type = 'PORTAFOLIO'::image_type THEN 0 ELSE 1 END ASC,
+                    pi.display_order ASC NULLS LAST,
+                    i.created_at ASC,
+                    i.image_id ASC
+                """;
 
         var query = jdbcClient.sql(sql).param("projectId", projectId);
         if (type != null) {
@@ -478,7 +538,8 @@ public class ProjectRepository {
                 rs.getString("filename"),
                 rs.getString("ext"),
                 rs.getString("mimetype"),
-                rs.getString("visibility")
+                rs.getString("visibility"),
+                (Integer) rs.getObject("display_order")
         )).list();
     }
 
@@ -498,6 +559,7 @@ public class ProjectRepository {
                 String type = (String) map.get("type");
                 String visibility = (String) map.get("visibility");
                 long size = map.get("size") instanceof Number num ? num.longValue() : 0L;
+                Integer displayOrder = map.get("displayOrder") instanceof Number num ? num.intValue() : null;
 
                 result.add(new GalleryImagePayload(
                         id,
@@ -507,7 +569,8 @@ public class ProjectRepository {
                         size,
                         mimeType,
                         type,
-                        visibility
+                        visibility,
+                        displayOrder
                 ));
             }
             return result;

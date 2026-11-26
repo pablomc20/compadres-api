@@ -72,10 +72,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/users/*").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.DELETE, "/users/*").hasRole("EMPLOYEE")
                         // Gestión de proyectos: el personal es quien da de alta proyectos,
-                        // avanza la máquina de estados y adjunta imágenes.
+                        // avanza la máquina de estados, adjunta imágenes y ordena el portafolio.
                         .requestMatchers(HttpMethod.POST, "/projects").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/projects/status").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/projects/images/create").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PUT, "/projects/images/*/portfolio/order").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PUT, "/projects/*/portfolio-visibility").hasRole("EMPLOYEE")
                         // Listado de los clientes a cargo de un empleado: exclusivo del personal.
                         .requestMatchers(HttpMethod.GET, "/projects/*/details-client").hasRole("EMPLOYEE")
                         // Catálogos: consulta pública para el portafolio; mutaciones exclusivas de ADMIN.

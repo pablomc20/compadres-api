@@ -2,7 +2,9 @@ package com.compadres.projects.service;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.compadres.projects.dto.ChangeStatusProjectRequest;
@@ -22,6 +24,7 @@ import com.compadres.projects.dto.ProjectStatusResponse;
 import com.compadres.projects.dto.ProjectUserResponse;
 import com.compadres.projects.dto.PublicProjectPageResponse;
 import com.compadres.projects.dto.PublicProjectResponse;
+import com.compadres.projects.dto.ReorderPortfolioImagesRequest;
 import com.compadres.projects.dto.StatusPayload;
 import com.compadres.projects.dto.UserPayload;
 import com.compadres.projects.model.ImageType;
@@ -278,12 +281,49 @@ public class ProjectService {
      * <p>
      * Sin visibilidad explícita la imagen queda {@code PRIVATE} (solo el personal la ve);
      * el catálogo público solo muestra las marcadas como {@code PUBLIC}.
+     * Si la imagen es de tipo {@code PORTAFOLIO}, se le asigna automáticamente la siguiente
+     * posición disponible (1, 2, 3...) según el orden de vinculación.
      */
+    @Transactional
     @PreAuthorize("hasRole('EMPLOYEE')")
     public void attachProjectImage(ProjectImageRequest request) {
         String type = ImageType.fromValue(request.type()).name();
         String visibility = ImageVisibility.fromValue(request.visibility()).name();
         projectRepository.attachProjectImage(request.projectId(), request.imageId(), type, visibility);
+    }
+
+    /**
+     * Reordena las imágenes de tipo {@code PORTAFOLIO} de un proyecto: exclusivo del personal.
+     * La imagen que quede en la posición 1 se utiliza como portada del proyecto.
+     */
+    @Transactional
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<ProjectImageResponse> reorderPortfolioImages(
+            UUID projectId,
+            ReorderPortfolioImagesRequest request) {
+        projectRepository.findProjectOwner(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el proyecto con ID: " + projectId));
+
+        List<UUID> requestedIds = request.imageIds();
+        if (requestedIds == null || requestedIds.isEmpty()) {
+            throw new DataValidationException("La lista de imágenes a ordenar no puede estar vacía");
+        }
+
+        Set<UUID> requestedSet = new HashSet<>(requestedIds);
+        if (requestedSet.size() != requestedIds.size()) {
+            throw new DataValidationException("La lista de imágenes contiene identificadores duplicados");
+        }
+
+        List<UUID> existingPortfolioIds = projectRepository.findPortfolioImageIds(projectId);
+        Set<UUID> existingSet = new HashSet<>(existingPortfolioIds);
+
+        if (existingPortfolioIds.size() != requestedIds.size() || !existingSet.equals(requestedSet)) {
+            throw new DataValidationException(
+                    "La lista de imágenes debe contener exactamente todas las imágenes de tipo PORTAFOLIO vinculadas al proyecto");
+        }
+
+        projectRepository.updatePortfolioImagesOrder(projectId, requestedIds);
+        return projectRepository.getProjectImages(projectId, ImageType.PORTAFOLIO.name(), true);
     }
 
     /**

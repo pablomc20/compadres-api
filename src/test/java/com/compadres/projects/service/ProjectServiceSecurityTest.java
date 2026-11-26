@@ -17,6 +17,7 @@ import com.compadres.projects.dto.ChangeStatusProjectRequest;
 import com.compadres.projects.dto.CreateProjectRequest;
 import com.compadres.projects.dto.ProjectImageRequest;
 import com.compadres.projects.dto.ProjectPayload;
+import com.compadres.projects.dto.ReorderPortfolioImagesRequest;
 import com.compadres.projects.model.ProjectOwner;
 import com.compadres.projects.repository.ProjectRepository;
 import com.compadres.projects.repository.ProjectStatusRepository;
@@ -156,6 +157,7 @@ class ProjectServiceSecurityTest {
         assertProtected("changeStatus", ChangeStatusProjectRequest.class);
         assertProtected("getDetailsClient", UUID.class);
         assertProtected("attachProjectImage", ProjectImageRequest.class);
+        assertProtected("reorderPortfolioImages", UUID.class, ReorderPortfolioImagesRequest.class);
     }
 
     private void assertProtected(String methodName, Class<?>... parameterTypes) throws Exception {
