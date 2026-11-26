@@ -150,9 +150,9 @@ public class MediaRepository {
                         AND (
                             EXISTS (
                                 SELECT 1
-                                FROM user_details ud
-                                WHERE ud.signature_image_id = i.image_id
-                                  AND ud.user_id = CAST(:callerUserId AS UUID)
+                                FROM users u
+                                WHERE u.signature_image_id = i.image_id
+                                  AND u.user_id = CAST(:callerUserId AS UUID)
                             )
                             OR EXISTS (
                                 SELECT 1
