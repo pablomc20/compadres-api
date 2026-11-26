@@ -28,6 +28,7 @@ services:
 
     depends_on:
       - postgres-gestor
+      - minio-storage
 
   postgres-gestor:
     image: postgres:15-alpine
