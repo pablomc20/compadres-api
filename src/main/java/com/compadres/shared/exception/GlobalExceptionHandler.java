@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -25,8 +26,10 @@ import tools.jackson.databind.exc.InvalidFormatException;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BaseCustomException.class)
-    public ProblemDetail handleBaseCustomException(BaseCustomException ex) {
-        log.warn("Excepción de negocio [{}]: {}", ex.getError(), ex.getDescription());
+    public ProblemDetail handleBaseCustomException(BaseCustomException ex, HttpServletRequest request) {
+        String method = request != null ? request.getMethod() : "?";
+        String uri = request != null ? request.getRequestURI() : "?";
+        log.warn("Excepción de negocio [{}] en {} {}: {}", ex.getError(), method, uri, ex.getDescription());
         ProblemDetail problem = buildProblemDetail(ex.getStatus(), ex.getError(), ex.getDescription());
         if (ex instanceof RateLimitExceededException rateLimitEx && rateLimitEx.getRetryAfterSeconds() > 0) {
             problem.setProperty("retryAfterSeconds", rateLimitEx.getRetryAfterSeconds());
