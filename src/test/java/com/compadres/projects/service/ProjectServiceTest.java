@@ -185,8 +185,8 @@ class ProjectServiceTest {
     }
 
     @Test
-    @DisplayName("Crea proyecto sin contrato exitosamente asignando estatus DELIVERED sin intentar persistir contrato")
-    void createProject_withoutContract_persistsProjectWithDeliveredStatusAndNoContract() {
+    @DisplayName("Crea proyecto sin contrato ni fecha real de entrega asignando estatus NOT_APPLIED sin persistir contrato")
+    void createProject_withoutContractAndWithoutActualCompletionDate_persistsNotAppliedStatusAndNoContract() {
         UUID categoryId = UUID.randomUUID();
         UUID clientId = UUID.randomUUID();
         UUID employeeId = UUID.randomUUID();
@@ -198,6 +198,42 @@ class ProjectServiceTest {
                 LocalDate.of(2026, 11, 1),
                 LocalDate.of(2026, 11, 30),
                 null,
+                categoryId,
+                clientId,
+                employeeId,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of()
+        );
+
+        when(projectRepository.createProject(eq(request), eq("NOT_APPLIED"), any()))
+                .thenReturn(projectId);
+
+        CreateProjectResponse response = projectService.createProject(request);
+
+        assertThatCode(() -> {}).doesNotThrowAnyException();
+        verify(projectRepository).createProject(eq(request), eq("NOT_APPLIED"), any());
+        verify(projectRepository, never()).createContract(any(), any(), any());
+        verify(projectStatusRepository).createStatusLog(projectId, "NOT_APPLIED", employeeId);
+    }
+
+    @Test
+    @DisplayName("Crea proyecto histórico con fecha real de entrega asignando estatus DELIVERED y log del cliente")
+    void createProject_withActualCompletionDate_persistsDeliveredStatusAndNoContract() {
+        UUID categoryId = UUID.randomUUID();
+        UUID clientId = UUID.randomUUID();
+        UUID employeeId = UUID.randomUUID();
+        CreateProjectRequest request = new CreateProjectRequest(
+                "Comedor Rústico en Parota",
+                "200x100x75",
+                "Rústico",
+                null,
+                LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30),
+                LocalDate.of(2026, 11, 28),
                 categoryId,
                 clientId,
                 employeeId,
