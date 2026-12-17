@@ -65,10 +65,8 @@ public class ProjectService {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public CreateProjectResponse createProject(CreateProjectRequest request) {
         boolean hasContract = request.contract() != null;
-        String status = "NOT_APPLIED";
-        if (request.actualCompletionDate() != null || !hasContract) {
-            status = "DELIVERED";
-        }
+        boolean isHistoricalDelivered = request.actualCompletionDate() != null;
+        String status = isHistoricalDelivered ? "DELIVERED" : "NOT_APPLIED";
 
         BigDecimal budget = BigDecimal.ZERO;
         if (request.contract() != null && request.contract().budget() != null && request.contract().budget().compareTo(BigDecimal.ZERO) > 0) {
@@ -91,9 +89,12 @@ public class ProjectService {
         if (hasContract) {
             ContractPayload contractWithBudget = request.contract().withBudget(budget);
             projectRepository.createContract(projectId, contractWithBudget, budget);
-            projectStatusRepository.createStatusLog(projectId, "NOT_APPLIED", request.employee());
-        } else {
+        }
+
+        if (isHistoricalDelivered) {
             projectStatusRepository.createStatusLog(projectId, "DELIVERED", request.client());
+        } else {
+            projectStatusRepository.createStatusLog(projectId, "NOT_APPLIED", request.employee());
         }
 
         if (request.payments() != null && !request.payments().isEmpty()) {
