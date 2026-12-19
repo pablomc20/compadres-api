@@ -34,3 +34,15 @@ graphify-out/
 .env
 .env.*
 !.env.example
+
+# Local runtime data & infra configs
+.compadres-bd/
+.temp/
+minio.license
+compose.yaml
+docker-compose*.yml
+doppler.yaml
+.aws
+.codex
+HDU.dio
+diagrams/

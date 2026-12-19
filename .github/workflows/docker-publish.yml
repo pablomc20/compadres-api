@@ -1,0 +1,106 @@
+name: CD - Publish Docker Image
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      tag_override:
+        description: 'Tag adicional opcional en Docker Hub (ej. 1.1.0-rc1)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publish-main
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Quality Gate (Defense in Depth)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.ref == 'dev' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout merged commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.ref }}
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Compile and run unit tests
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
+
+  publish:
+    name: Build & Push to Docker Hub
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout merged commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merge_commit_sha || github.ref }}
+
+      - name: Extract app version and short SHA
+        id: vars
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW_VERSION=$(python3 -c "import xml.etree.ElementTree as ET; ns={'m':'http://maven.apache.org/POM/4.0.0'}; print(ET.parse('pom.xml').getroot().find('m:version', ns).text.strip())")
+          APP_VERSION="${RAW_VERSION%-SNAPSHOT}"
+          if [[ -z "${APP_VERSION}" ]]; then
+            echo "::error::No se pudo determinar la versión desde pom.xml"
+            exit 1
+          fi
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          echo "app_version=${APP_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "short_sha=${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "Versión detectada: ${APP_VERSION} (sha-${SHORT_SHA})"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Generate Docker metadata (tags & labels)
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_IMAGE_NAME || 'compadres-api' }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.vars.outputs.app_version }}
+            type=raw,value=sha-${{ steps.vars.outputs.short_sha }}
+            type=raw,value=${{ inputs.tag_override || 'unused' }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.tag_override != '' }}
+
+      - name: Build and push Docker image (linux/amd64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=compadres-api
